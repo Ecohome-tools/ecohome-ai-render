@@ -1,6 +1,6 @@
 {
-  "version": "2.3.4",
-  "notes": "Tự dọn file tạm, cảnh báo khi ảnh vượt mốc dung lượng, link cập nhật dự phòng qua jsDelivr.",
+  "version": "2.3.5",
+  "notes": "Không ép Codex resize ảnh về kích thước ảnh nguồn (giữ độ phân giải gốc, tăng chất lượng).",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "601c823e918fbfe2a614de319ee23ba98ddfe48ff917f917ef3fda6798c4dcd3"
+  "sha256": "2de133967ab8967947604b5aa3b2dd6318c06494a7f7c4f2ff59175062a3cd53"
 }
