@@ -1,6 +1,6 @@
 {
-  "version": "2.9.1",
-  "notes": "Sửa lỗi ảnh .jpg (upscale, Gemini) bị ghi đè bằng ảnh thu nhỏ. Tab Ảnh thật: AI mô tả vật liệu và bối cảnh, ô sửa tay, xem/sửa prompt bước 2.",
+  "version": "2.9.2",
+  "notes": "Sửa lỗi AI mô tả báo sai định dạng JSON: đọc JSON chắc hơn, báo rõ phần cuối câu trả lời khi lỗi.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "6388b5a7b5d676bb96cf224f67065725e7ac908a798c7b817b83e62f8cfac9db"
+  "sha256": "25bfae3f181f5ccc7569f387d4f55d4752a6627e67f0cb778830f688b019a14b"
 }
