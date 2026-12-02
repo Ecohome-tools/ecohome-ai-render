@@ -1,6 +1,6 @@
 {
-  "version": "2.4.2",
-  "notes": "Tự kết thúc khi log Codex đã báo xong (tokens used), tránh treo chờ.",
+  "version": "2.4.3",
+  "notes": "Giảm token (bỏ skill thừa), prompt chân thực hơn, bỏ nét viền đậm, ảnh viền mặc định tắt.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "d72ac86d3095016da8881b63bfe55f1287384165e0564c54ef66f6b9a31abe6e"
+  "sha256": "d08a366cbb5954395dcf71f90f4e03d4cb232abde1f1f26eece8a865fe576e75"
 }
