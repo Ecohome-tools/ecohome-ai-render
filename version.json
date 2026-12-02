@@ -1,6 +1,6 @@
 {
-  "version": "2.3.1",
-  "notes": "Sửa lỗi hiện nhầm banner \"tinh chỉnh từ ảnh kết quả\".",
+  "version": "2.3.2",
+  "notes": "Thêm ghi log chẩn đoán (ear.log) để tìm lỗi treo khi render.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "ae574c68cc3214b87c2ac60cc1d2a7df37698e08c6672b7a617e4a8d4cdca407"
+  "sha256": "2211d8ba0bea7e622ada5301fe4e350333024195eb7ec2bcb00c705eabbd69e5"
 }
