@@ -1,6 +1,6 @@
 {
-  "version": "2.4.6",
-  "notes": "Nhường CPU cho luồng render trong SketchUp để các bước chuẩn bị không bị chậm hàng chục giây.",
+  "version": "2.5.0",
+  "notes": "Ẩn nét viền SketchUp khi chụp ảnh nguồn, ảnh nguồn 1600px, prompt giống ảnh chụp thật hơn.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "a4e3149fecbb350b300b61153fc82e289e1c0beb2fd38779c5ec277d1ada5173"
+  "sha256": "443cbe7ba9dc32090e633cab0aa4618ed12b0c1a0540bd5472c30f79af75d2c9"
 }
