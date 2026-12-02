@@ -275,4 +275,69 @@
     L.push('Mood: ' + style.text);
     return L.join('\n');
   };
+
+  // ---------------------------------------------------------------- Y tuong noi that
+  // o: {room, fid, moodfid, zones[{color,name,mat}], map:bool, moodGen:bool, moods:n, pins:n, table, opts{}, note, neg, quality}
+  Q.interior = function (o, style) {
+    var I = P.int, room = findId(I.rooms, o.room) || I.rooms[0], fid = findId(I.fidelity, o.fid) || I.fidelity[0], mf = findId(I.moodfid, o.moodfid) || I.moodfid[0];
+    var idx = 2, L = [];
+    L.push('TASK: design a finished interior concept for ' + room.text + ', shown as a real interior photograph.');
+    L.push('Image 1 is the view of the space: it defines the room geometry, the layout of every object and the camera. Its colours and materials are only placeholders.');
+    if (o.map && o.zones.length) {
+      L.push('Image ' + idx + ' is a colour zone map of the SAME view: each object or surface is filled with one flat colour. Use it only to know what each object is and exactly where it is. The final image must NOT show these flat colours. Zones:');
+      o.zones.forEach(function (z) { L.push('- ' + z.color + ' = ' + z.name + (t(z.mat) ? ' (finish: ' + t(z.mat) + ')' : '')); });
+      idx++;
+    }
+    L.push(fid.text);
+    L.push('Interior style: ' + style.text);
+    var hasMood = false;
+    if (o.moodGen) { L.push('Image ' + idx + ' is a generated material moodboard for this style: apply its materials, colours and finishes to the matching surfaces and furniture. Never copy its layout.'); idx++; hasMood = true; }
+    if (o.moods > 0) {
+      var e = idx + o.moods - 1;
+      L.push((o.moods > 1 ? 'Images ' + idx + '-' + e + " are the designer's moodboards" : 'Image ' + idx + " is the designer's moodboard") + '; never copy their composition.');
+      idx += o.moods; hasMood = true;
+    }
+    if (hasMood) { L.push(mf.text); L.push('Base material palette of the style (use only where the moodboard does not specify): ' + style.mood + '.'); }
+    else L.push('Material palette: ' + style.mood + '.');
+    if (t(o.table)) L.push('Material schedule (apply each to its item exactly):\n' + t(o.table));
+    if (o.pins > 0) {
+      var e2 = idx + o.pins - 1;
+      L.push((o.pins > 1 ? 'Images ' + idx + '-' + e2 + ' are approved renders' : 'Image ' + idx + ' is an approved render') + ' of this project: keep the design language consistent with them.');
+    }
+    I.groups.forEach(function (g) { var op = findId(g.options, (o.opts || {})[g.id]); if (op && op.text) L.push(op.text); });
+    L.push('Interior photography: keep the camera of image 1, straight vertical lines, natural exposure, realistic global illumination with soft contact shadows, real material micro-texture (wood grain, fabric weave, stone veining), thin shadow gaps at joinery seams, styled but lived-in with a few tasteful accessories and plants.');
+    if (t(o.note)) L.push("Designer's notes: " + t(o.note));
+    if (t(o.neg)) L.push('Avoid: ' + t(o.neg) + '.');
+    L.push('Output exactly ONE photograph with the same framing as image 1. No text, no labels, no flat zone colours, no outlines, no CGI look.');
+    if (o.quality) L.push(QH);
+    return L.join('\n');
+  };
+  Q.intMood = function (o, style) {
+    var room = findId(P.int.rooms, o.room) || P.int.rooms[0], L = [];
+    L.push('TASK: create a high-end interior material moodboard for ' + style.label + ' style, for ' + room.text + '.');
+    L.push('Image 1 only shows the room this board is for. Do NOT draw or copy the room.');
+    L.push('Compose a clean flat-lay collage of realistic physical samples with tactile realism: ' + style.mood + '. Include wood and stone samples, fabric swatches, a metal hardware piece, a paint chip strip and one small plant cutting.');
+    L.push('Soft neutral background, gentle shadows, precise alignment, every sample fully visible. No text, no labels, no logos, no people, no furniture renders.');
+    L.push('Mood: ' + style.text);
+    return L.join('\n');
+  };
+  Q.zoneMap = function () {
+    return ['TASK: produce a flat-colour segmentation map of the attached interior image, with EXACTLY the same framing, perspective and aspect ratio.',
+      'Fill every distinct object or surface (each piece of furniture, each built-in cabinet, wall panel, TV unit, bed, sofa, table, curtain, door, window, lamp, and the floor, walls and ceiling) with ONE solid, fully saturated, flat colour. Every object gets a different colour; use pure black for empty background.',
+      'No shading, no gradients, no textures, no outlines, no text, no labels. Object edges must follow the real object outlines precisely.'].join('\n');
+  };
+  Q.zoneNames = function (list) {
+    return ['Bạn là kiến trúc sư nội thất người Việt.',
+      'Ảnh 1 là góc nhìn một không gian nội thất. Ảnh 2 là CÙNG góc nhìn đó, mỗi đồ vật/bề mặt được tô một màu phẳng.',
+      'Danh sách màu và tên tạm hiện có:\n' + list.map(function (z) { return '- ' + z.color + ': ' + z.name; }).join('\n'),
+      'Với MỖI màu, nhìn vùng tương ứng ở ảnh 2 và hình dạng ở ảnh 1 để gọi đúng tên đồ vật bằng tiếng Việt ngắn gọn (ví dụ: tủ quần áo, giường, vách đầu giường, kệ tivi, sofa, bàn trà, tủ bếp dưới, tủ bếp trên, đảo bếp, bàn ăn, rèm, cửa sổ, cửa đi, đèn thả, tường, sàn, trần). Nếu tên tạm đã đúng thì giữ. Nếu màu không thấy trong ảnh 2 thì ghi "khong_thay": true.',
+      'Trả về CHỈ một đối tượng JSON đúng dạng: {"vung":[{"mau":"#rrggbb","ten":"...","khong_thay":false}]}'].join('\n');
+  };
+  Q.moodTable = function (n, items) {
+    return ['Bạn là chuyên gia vật liệu nội thất người Việt.',
+      'Đính kèm ' + n + ' ảnh moodboard của cùng một phương án nội thất. Hãy đọc kỹ: bảng màu, loại vật liệu, vân, độ bóng, kim loại, vải, đá, gỗ, đèn.',
+      'Các hạng mục cần gán vật liệu: ' + (items.length ? items : ['Tường', 'Sàn', 'Trần', 'Tủ', 'Cửa', 'Rèm', 'Đèn']).join(', ') + '.',
+      'Lập bảng: mỗi hạng mục một dòng, chọn vật liệu PHÙ HỢP NHẤT lấy từ moodboard (không bịa vật liệu không có trong moodboard). Thêm "tong_the" tóm tắt bảng màu và không khí chung.',
+      'Trả về CHỈ một đối tượng JSON đúng dạng: {"bang":[{"hang_muc":"","vat_lieu":"","mau":"","be_mat":"mờ/bóng/vân..."}],"tong_the":""}'].join('\n');
+  };
 })();

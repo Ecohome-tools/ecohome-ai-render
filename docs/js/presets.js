@@ -770,6 +770,768 @@ window.EAR_PRESETS = {
       }
     ]
   },
+  "int": {
+    "rooms": [
+      {
+        "id": "living",
+        "label": "Phòng khách",
+        "text": "a living room"
+      },
+      {
+        "id": "kitchen",
+        "label": "Bếp",
+        "text": "a kitchen"
+      },
+      {
+        "id": "kitchen_dining",
+        "label": "Bếp + phòng ăn liền khối",
+        "text": "an open-plan kitchen and dining room"
+      },
+      {
+        "id": "dining",
+        "label": "Phòng ăn",
+        "text": "a dining room"
+      },
+      {
+        "id": "master",
+        "label": "Phòng ngủ master",
+        "text": "a master bedroom"
+      },
+      {
+        "id": "kids",
+        "label": "Phòng ngủ trẻ em",
+        "text": "a child's bedroom"
+      },
+      {
+        "id": "bath",
+        "label": "Phòng tắm / WC",
+        "text": "a bathroom"
+      },
+      {
+        "id": "walkin",
+        "label": "Phòng thay đồ",
+        "text": "a walk-in wardrobe / dressing room"
+      },
+      {
+        "id": "study",
+        "label": "Phòng làm việc",
+        "text": "a home office / study"
+      },
+      {
+        "id": "altar",
+        "label": "Phòng thờ",
+        "text": "a Vietnamese ancestral altar room"
+      },
+      {
+        "id": "lobby",
+        "label": "Sảnh căn hộ / lối vào",
+        "text": "an apartment entrance hall"
+      },
+      {
+        "id": "office",
+        "label": "Văn phòng",
+        "text": "an office workspace"
+      },
+      {
+        "id": "cafe",
+        "label": "Quán cà phê",
+        "text": "a cafe interior"
+      },
+      {
+        "id": "shop",
+        "label": "Showroom / cửa hàng",
+        "text": "a retail showroom"
+      },
+      {
+        "id": "hotel",
+        "label": "Phòng khách sạn",
+        "text": "a hotel guest room"
+      },
+      {
+        "id": "spa",
+        "label": "Spa / salon",
+        "text": "a spa or beauty salon"
+      }
+    ],
+    "styles": [
+      {
+        "id": "modern",
+        "label": "Hiện đại tối giản",
+        "text": "Modern minimalist interior: clean lines, flush handle-less joinery, calm neutral palette, hidden storage, nothing superfluous.",
+        "mood": "warm white and greige walls, light oak veneer, matte white lacquer, large-format light grey porcelain, brushed black metal details, linen fabrics"
+      },
+      {
+        "id": "japandi",
+        "label": "Japandi",
+        "text": "Japandi interior: Japanese restraint with Scandinavian warmth, low furniture, natural textures, soft diffused light, quiet and balanced.",
+        "mood": "light ash and white oak, rice-paper and linen textures, limewash walls in warm beige, matte black accents, rattan, stone-grey ceramic, cotton and wool in oatmeal tones"
+      },
+      {
+        "id": "indochine",
+        "label": "Indochine",
+        "text": "Indochine interior: French colonial elegance meets Vietnamese craft, wooden louvres, patterned cement tiles, arched details, rattan and lacquer.",
+        "mood": "dark walnut and teak wood, rattan cane panels, encaustic cement tiles with floral motifs, cream plaster, brass fittings, emerald and mustard silk, lacquer art"
+      },
+      {
+        "id": "scandi",
+        "label": "Bắc Âu (Scandinavian)",
+        "text": "Scandinavian interior: bright, airy, functional, white walls, pale wood, cosy textiles and simple forms.",
+        "mood": "white walls, pale birch and beech, light grey felt and wool, soft pastel accents, white matte tiles, black thin-frame details, sheepskin"
+      },
+      {
+        "id": "wabisabi",
+        "label": "Wabi-sabi",
+        "text": "Wabi-sabi interior: imperfect natural beauty, raw textured surfaces, organic forms, muted earthy palette, handmade objects.",
+        "mood": "textured clay and microcement walls, raw travertine, reclaimed timber, hand-thrown ceramics, natural linen, jute, warm sand and taupe tones"
+      },
+      {
+        "id": "neoclassic",
+        "label": "Tân cổ điển",
+        "text": "Neoclassical interior: symmetrical layout, wall mouldings and cornices, elegant panelled joinery, refined furniture with curved legs.",
+        "mood": "white and ivory panelled walls with mouldings, white Carrara marble, gold-leaf and polished brass trims, herringbone oak parquet, velvet in champagne and dusty blue, crystal chandelier"
+      },
+      {
+        "id": "luxury",
+        "label": "Hiện đại sang trọng",
+        "text": "Luxury modern interior: bold veneers, statement stone, metal inlays, layered lighting, high-end hotel feel.",
+        "mood": "book-matched dark marble, smoked oak and walnut veneer, champagne bronze trims, leather, tinted glass, deep taupe and charcoal palette, silk carpets"
+      },
+      {
+        "id": "industrial",
+        "label": "Industrial",
+        "text": "Industrial loft interior: exposed structure, raw concrete and brick, black steel, utilitarian lighting.",
+        "mood": "polished concrete floor, exposed red brick, black steel frames, aged leather, reclaimed wood, Edison bulbs, raw galvanised metal"
+      },
+      {
+        "id": "midcentury",
+        "label": "Mid-century modern",
+        "text": "Mid-century modern interior: tapered legs, organic curves, warm teak, graphic accents and a retro yet timeless feel.",
+        "mood": "teak and walnut, mustard and teal upholstery, terrazzo, brass, white walls, globe pendant lights, graphic wool rugs"
+      },
+      {
+        "id": "warm_contemp",
+        "label": "Đương đại ấm",
+        "text": "Warm contemporary interior: soft curved shapes, tone-on-tone warm palette, textured finishes and cosy ambient light.",
+        "mood": "warm beige limewash, honey oak, bouclé fabric, travertine, terracotta accents, bronze, cream curtains"
+      },
+      {
+        "id": "tropical",
+        "label": "Nhiệt đới",
+        "text": "Tropical modern interior: open and breezy, lush indoor plants, natural materials, shaded daylight.",
+        "mood": "teak, rattan, woven bamboo, white plaster, green terrazzo, linen, palm and monstera foliage, terracotta tiles"
+      },
+      {
+        "id": "muji",
+        "label": "Muji",
+        "text": "Muji-style interior: simple, practical, soft natural wood and white, no decoration, very calm.",
+        "mood": "light beech and oak plywood, white matte surfaces, cotton and linen in off-white and grey, paper lamps"
+      },
+      {
+        "id": "coastal",
+        "label": "Coastal",
+        "text": "Coastal interior: light, relaxed, seaside freshness, whitewashed wood, blue and sand tones.",
+        "mood": "whitewashed oak, white shiplap, sand linen, soft blue and seafoam accents, jute rugs, rattan, light stone"
+      },
+      {
+        "id": "artdeco",
+        "label": "Art Deco",
+        "text": "Art Deco interior: geometric patterns, glamorous curves, rich contrasts and polished metal.",
+        "mood": "black and white marble, emerald velvet, polished brass, fluted panels, lacquered walnut, geometric terrazzo"
+      },
+      {
+        "id": "boho",
+        "label": "Bohemian",
+        "text": "Bohemian interior: layered textiles, collected objects, plants, warm earthy and relaxed.",
+        "mood": "terracotta, rattan, macrame, kilim rugs, warm wood, rust and ochre textiles, many plants"
+      },
+      {
+        "id": "viet_wood",
+        "label": "Gỗ Việt truyền thống",
+        "text": "Traditional Vietnamese wooden interior: carved timber, symmetrical altar-centred composition, warm and solemn.",
+        "mood": "dark lim and gu wood, red lacquer with gold leaf, carved panels, Bat Trang ceramic, terracotta tiles, silk lanterns"
+      }
+    ],
+    "groups": [
+      {
+        "id": "ceiling",
+        "label": "Trần",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "flat",
+            "label": "Trần phẳng thạch cao trắng",
+            "text": "Ceiling: flat white gypsum ceiling with recessed downlights."
+          },
+          {
+            "id": "cove",
+            "label": "Trần giật cấp có hắt sáng",
+            "text": "Ceiling: stepped gypsum ceiling with a concealed warm LED cove around the perimeter."
+          },
+          {
+            "id": "wood_slat",
+            "label": "Trần lam gỗ",
+            "text": "Ceiling: warm timber slat ceiling with thin shadow gaps."
+          },
+          {
+            "id": "wood_panel",
+            "label": "Trần ốp gỗ phẳng",
+            "text": "Ceiling: flush wood veneer panelled ceiling."
+          },
+          {
+            "id": "moulding",
+            "label": "Trần phào chỉ cổ điển",
+            "text": "Ceiling: classic ceiling with cornices and decorative mouldings and a central medallion."
+          },
+          {
+            "id": "exposed",
+            "label": "Trần mộc / bê tông lộ",
+            "text": "Ceiling: exposed concrete ceiling with visible services painted dark."
+          },
+          {
+            "id": "linear",
+            "label": "Trần đèn ray / khe đèn line",
+            "text": "Ceiling: minimalist ceiling with recessed linear LED slots and magnetic track lights."
+          }
+        ]
+      },
+      {
+        "id": "wall",
+        "label": "Tường",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "paint",
+            "label": "Sơn trơn màu ấm",
+            "text": "Walls: smooth matte paint in a warm neutral tone."
+          },
+          {
+            "id": "limewash",
+            "label": "Sơn hiệu ứng limewash / microcement",
+            "text": "Walls: textured limewash / microcement finish with soft tonal variation."
+          },
+          {
+            "id": "wood_panel",
+            "label": "Ốp gỗ / lam gỗ",
+            "text": "Walls: wood veneer panelling or vertical timber slats on feature walls."
+          },
+          {
+            "id": "stone",
+            "label": "Ốp đá tấm lớn",
+            "text": "Walls: large-format book-matched stone slabs on the feature wall."
+          },
+          {
+            "id": "moulding",
+            "label": "Phào chỉ tân cổ điển",
+            "text": "Walls: panelled walls with classic mouldings painted in one tone."
+          },
+          {
+            "id": "wallpaper",
+            "label": "Giấy dán tường hoa văn nhẹ",
+            "text": "Walls: subtle textured wallpaper with a fine pattern."
+          },
+          {
+            "id": "fabric",
+            "label": "Bọc nỉ / da đầu giường, vách",
+            "text": "Walls: upholstered fabric or leather wall panels with soft seams."
+          },
+          {
+            "id": "brick",
+            "label": "Gạch thẻ / gạch trần",
+            "text": "Walls: exposed brick or thin brick cladding."
+          },
+          {
+            "id": "tile",
+            "label": "Ốp gạch men",
+            "text": "Walls: ceramic wall tiles with fine grout lines."
+          }
+        ]
+      },
+      {
+        "id": "floor",
+        "label": "Sàn",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "oak",
+            "label": "Sàn gỗ sồi sáng",
+            "text": "Floor: light oak engineered wood planks."
+          },
+          {
+            "id": "walnut",
+            "label": "Sàn gỗ óc chó / tối",
+            "text": "Floor: dark walnut wood planks."
+          },
+          {
+            "id": "herringbone",
+            "label": "Sàn gỗ xương cá",
+            "text": "Floor: oak herringbone parquet."
+          },
+          {
+            "id": "porcelain",
+            "label": "Gạch porcelain khổ lớn sáng",
+            "text": "Floor: large-format light porcelain tiles with tight joints."
+          },
+          {
+            "id": "marble",
+            "label": "Đá marble bóng",
+            "text": "Floor: polished marble slabs with natural veining."
+          },
+          {
+            "id": "terrazzo",
+            "label": "Terrazzo",
+            "text": "Floor: terrazzo with fine aggregate."
+          },
+          {
+            "id": "concrete",
+            "label": "Bê tông mài / microcement",
+            "text": "Floor: seamless polished concrete / microcement."
+          },
+          {
+            "id": "cement_tile",
+            "label": "Gạch bông",
+            "text": "Floor: patterned encaustic cement tiles."
+          },
+          {
+            "id": "carpet",
+            "label": "Thảm trải sàn",
+            "text": "Floor: wall-to-wall soft carpet in a neutral tone."
+          }
+        ]
+      },
+      {
+        "id": "door",
+        "label": "Cửa",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "flush",
+            "label": "Cửa phẳng âm tường",
+            "text": "Doors: flush handle-less doors concealed in the wall, same finish as the wall."
+          },
+          {
+            "id": "wood",
+            "label": "Cửa gỗ veneer",
+            "text": "Doors: solid-core wood veneer doors with slim modern handles."
+          },
+          {
+            "id": "classic",
+            "label": "Cửa pano cổ điển",
+            "text": "Doors: panelled classic doors with mouldings and brass handles."
+          },
+          {
+            "id": "glass_frame",
+            "label": "Cửa kính khung đen mảnh",
+            "text": "Doors: slim black metal-framed glass doors."
+          },
+          {
+            "id": "sliding",
+            "label": "Cửa lùa",
+            "text": "Doors: sliding doors on concealed tracks."
+          },
+          {
+            "id": "arched",
+            "label": "Cửa vòm",
+            "text": "Doors: arched openings and arched doors."
+          }
+        ]
+      },
+      {
+        "id": "curtain",
+        "label": "Rèm",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "sheer",
+            "label": "Rèm voan trắng mỏng",
+            "text": "Curtains: floor-to-ceiling white sheer curtains diffusing daylight."
+          },
+          {
+            "id": "double",
+            "label": "Rèm 2 lớp voan + vải",
+            "text": "Curtains: double layer, sheer voile plus heavier linen drapes in a warm neutral."
+          },
+          {
+            "id": "blackout",
+            "label": "Rèm vải dày chống nắng",
+            "text": "Curtains: heavy blackout drapes in a muted colour, wave fold."
+          },
+          {
+            "id": "roman",
+            "label": "Rèm roman",
+            "text": "Curtains: fabric roman blinds."
+          },
+          {
+            "id": "bamboo",
+            "label": "Mành tre / gỗ",
+            "text": "Curtains: natural bamboo or wooden blinds."
+          },
+          {
+            "id": "none",
+            "label": "Không rèm",
+            "text": "Curtains: no curtains, clean bare windows."
+          }
+        ]
+      },
+      {
+        "id": "lamp",
+        "label": "Đèn trang trí",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "hidden",
+            "label": "Chủ yếu đèn hắt, đèn âm trần",
+            "text": "Light fixtures: mostly concealed LED strips and recessed downlights, no visible decorative lamps."
+          },
+          {
+            "id": "pendant",
+            "label": "Đèn thả trang trí",
+            "text": "Light fixtures: sculptural pendant lights as focal points."
+          },
+          {
+            "id": "chandelier",
+            "label": "Đèn chùm pha lê",
+            "text": "Light fixtures: a crystal chandelier with matching wall sconces."
+          },
+          {
+            "id": "paper",
+            "label": "Đèn giấy / mây tre",
+            "text": "Light fixtures: paper and rattan lanterns."
+          },
+          {
+            "id": "track",
+            "label": "Đèn ray nam châm",
+            "text": "Light fixtures: black magnetic track lights and linear lights."
+          },
+          {
+            "id": "floor_lamp",
+            "label": "Đèn cây, đèn bàn",
+            "text": "Light fixtures: floor lamps and table lamps creating warm pools of light."
+          },
+          {
+            "id": "industrial",
+            "label": "Đèn công nghiệp kim loại",
+            "text": "Light fixtures: metal industrial pendants and Edison bulbs."
+          }
+        ]
+      },
+      {
+        "id": "light",
+        "label": "Ánh sáng",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Theo moodboard / phong cách",
+            "text": ""
+          },
+          {
+            "id": "day_soft",
+            "label": "Ban ngày, nắng dịu qua cửa",
+            "text": "Lighting mood: soft daylight through the windows, gentle shadows, around 5000K, bright and airy."
+          },
+          {
+            "id": "day_sun",
+            "label": "Nắng chiếu vệt rõ",
+            "text": "Lighting mood: direct sunlight casting crisp patterns of light and shadow across floor and walls."
+          },
+          {
+            "id": "golden",
+            "label": "Hoàng hôn ấm",
+            "text": "Lighting mood: low golden-hour sunlight, warm 3200K tones, long soft shadows."
+          },
+          {
+            "id": "evening",
+            "label": "Buổi tối đèn ấm",
+            "text": "Lighting mood: evening, all artificial lights on at 2700-3000K, cosy layered lighting, dark windows with city lights."
+          },
+          {
+            "id": "overcast",
+            "label": "Trời râm, sáng đều",
+            "text": "Lighting mood: overcast diffused daylight, even soft illumination, almost no hard shadows."
+          },
+          {
+            "id": "dramatic",
+            "label": "Tương phản mạnh, sang trọng",
+            "text": "Lighting mood: dramatic low-key lighting with accent spotlights and strong contrast."
+          },
+          {
+            "id": "cool",
+            "label": "Ánh sáng trắng trung tính",
+            "text": "Lighting mood: neutral 4000K artificial lighting, clean and even, commercial look."
+          }
+        ]
+      }
+    ],
+    "fidelity": [
+      {
+        "id": "strict",
+        "label": "Giữ y nguyên vị trí và hình khối đồ",
+        "text": "Keep every object EXACTLY where it is in image 1 and in its colour zone: same position, footprint, height, proportions and openings, and the same camera. Do not add, remove, move or resize furniture or built-ins. Only design materials, finishes, details, decor and lighting."
+      },
+      {
+        "id": "detail",
+        "label": "Giữ vị trí, được thêm chi tiết",
+        "text": "Keep the position, footprint and size of every object and its zone. You may refine shapes, add handles, profiles, lighting details, styling objects, plants and soft furnishings that fit the design."
+      },
+      {
+        "id": "free",
+        "label": "Phát triển tự do theo bố cục",
+        "text": "Use the layout of image 1 as a guide: keep the room shape, camera and the location of each major object, but you may redesign the forms of furniture freely to fit the style."
+      }
+    ],
+    "moodfid": [
+      {
+        "id": "high",
+        "label": "Bám sát moodboard",
+        "text": "Follow the moodboard images VERY closely: same colour palette, tone values, material types, textures, grain direction and gloss level. Do not introduce colours or materials that are not in the moodboard."
+      },
+      {
+        "id": "mid",
+        "label": "Bám vừa",
+        "text": "Follow the colour palette and main materials of the moodboard; small additional accents are allowed."
+      },
+      {
+        "id": "low",
+        "label": "Lấy cảm hứng",
+        "text": "Use the moodboard as inspiration for mood and palette only."
+      }
+    ],
+    "packs": [
+      {
+        "id": "p_living_modern",
+        "label": "Phòng khách hiện đại sáng",
+        "ids": [
+          "living",
+          "modern",
+          "cove",
+          "paint",
+          "porcelain",
+          "flush",
+          "double",
+          "hidden",
+          "day_soft"
+        ]
+      },
+      {
+        "id": "p_living_japandi",
+        "label": "Phòng khách Japandi",
+        "ids": [
+          "living",
+          "japandi",
+          "wood_slat",
+          "limewash",
+          "oak",
+          "flush",
+          "sheer",
+          "paper",
+          "day_soft"
+        ]
+      },
+      {
+        "id": "p_living_lux",
+        "label": "Phòng khách sang trọng tối",
+        "ids": [
+          "living",
+          "luxury",
+          "linear",
+          "stone",
+          "walnut",
+          "flush",
+          "blackout",
+          "pendant",
+          "evening"
+        ]
+      },
+      {
+        "id": "p_living_neo",
+        "label": "Phòng khách tân cổ điển",
+        "ids": [
+          "living",
+          "neoclassic",
+          "moulding",
+          "moulding",
+          "herringbone",
+          "classic",
+          "double",
+          "chandelier",
+          "golden"
+        ]
+      },
+      {
+        "id": "p_kitchen_modern",
+        "label": "Bếp hiện đại trắng gỗ",
+        "ids": [
+          "kitchen_dining",
+          "modern",
+          "flat",
+          "paint",
+          "porcelain",
+          "flush",
+          "roman",
+          "pendant",
+          "day_soft"
+        ]
+      },
+      {
+        "id": "p_kitchen_indo",
+        "label": "Bếp Indochine",
+        "ids": [
+          "kitchen_dining",
+          "indochine",
+          "wood_slat",
+          "paint",
+          "cement_tile",
+          "wood",
+          "bamboo",
+          "pendant",
+          "golden"
+        ]
+      },
+      {
+        "id": "p_master_warm",
+        "label": "Phòng ngủ đương đại ấm",
+        "ids": [
+          "master",
+          "warm_contemp",
+          "cove",
+          "fabric",
+          "oak",
+          "flush",
+          "double",
+          "floor_lamp",
+          "evening"
+        ]
+      },
+      {
+        "id": "p_master_wabi",
+        "label": "Phòng ngủ Wabi-sabi",
+        "ids": [
+          "master",
+          "wabisabi",
+          "flat",
+          "limewash",
+          "concrete",
+          "wood",
+          "sheer",
+          "paper",
+          "overcast"
+        ]
+      },
+      {
+        "id": "p_kids_scandi",
+        "label": "Phòng trẻ em Bắc Âu",
+        "ids": [
+          "kids",
+          "scandi",
+          "flat",
+          "paint",
+          "oak",
+          "wood",
+          "double",
+          "pendant",
+          "day_soft"
+        ]
+      },
+      {
+        "id": "p_bath_spa",
+        "label": "Phòng tắm kiểu spa",
+        "ids": [
+          "bath",
+          "wabisabi",
+          "flat",
+          "stone",
+          "concrete",
+          "glass_frame",
+          "none",
+          "hidden",
+          "overcast"
+        ]
+      },
+      {
+        "id": "p_office_ind",
+        "label": "Văn phòng industrial",
+        "ids": [
+          "office",
+          "industrial",
+          "exposed",
+          "brick",
+          "concrete",
+          "glass_frame",
+          "blackout",
+          "industrial",
+          "cool"
+        ]
+      },
+      {
+        "id": "p_cafe_tropical",
+        "label": "Cà phê nhiệt đới",
+        "ids": [
+          "cafe",
+          "tropical",
+          "wood_slat",
+          "limewash",
+          "terrazzo",
+          "arched",
+          "bamboo",
+          "paper",
+          "day_sun"
+        ]
+      },
+      {
+        "id": "p_altar_viet",
+        "label": "Phòng thờ gỗ Việt",
+        "ids": [
+          "altar",
+          "viet_wood",
+          "wood_panel",
+          "wood_panel",
+          "herringbone",
+          "classic",
+          "double",
+          "chandelier",
+          "evening"
+        ]
+      },
+      {
+        "id": "p_hotel_lux",
+        "label": "Phòng khách sạn 5 sao",
+        "ids": [
+          "hotel",
+          "luxury",
+          "cove",
+          "fabric",
+          "carpet",
+          "wood",
+          "blackout",
+          "floor_lamp",
+          "evening"
+        ]
+      }
+    ]
+  },
   "con": {
     "types": [
       {

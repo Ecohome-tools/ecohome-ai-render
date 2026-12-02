@@ -1,7 +1,7 @@
 /* Ecohome AI Render Web - loi: tien ich, anh, cau noi Codex/Claude, hang doi, lich su, viewer, chup man hinh */
 (function () {
   'use strict';
-  var EAR = window.EAR = { version: '1.0.0' };
+  var EAR = window.EAR = { version: '1.1.0' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   EAR.$ = $; EAR.$$ = $$;

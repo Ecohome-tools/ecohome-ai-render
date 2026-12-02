@@ -1,6 +1,6 @@
 {
-  "version": "2.11.1",
-  "notes": "Magic angles nhanh hơn: gợi ý dựng sẵn tức thì (ngoại thất/nội thất) và đề xuất bằng Gemini API (~10-20 giây) thay vì chờ CLI.",
+  "version": "2.12.0",
+  "notes": "Tab Ý tưởng nội thất (tô màu theo group, lasso, moodboard, trần/tường/sàn/cửa/rèm/đèn/ánh sáng), chọn tỉ lệ ảnh ở mọi tab, cửa sổ xem ảnh zoom/kéo/chuyển ảnh, tick dùng mô tả tab Render ở Nhiều góc và Ảnh thật.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "8f6f1640c29b507c4d95c2c2cd9e34d15026f78458274acbe82d5fd0bd1cebbd"
+  "sha256": "3a2d45b4e4cc066544d4311e88a8fe73ba1c05e3e4bcba2f7045ca4fd4f58e5c"
 }
