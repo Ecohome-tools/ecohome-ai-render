@@ -1,6 +1,6 @@
 {
-  "version": "2.4.4",
-  "notes": "Tìm codex/claude nhanh: ưu tiên thư mục npm và nhớ đường dẫn, tránh quét PATH gây treo.",
+  "version": "2.4.5",
+  "notes": "Giới hạn 4 giây khi quét PATH tìm codex/claude để không treo vì ổ đĩa chậm.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "3a136b3eefa14d95575b3419e6fc0ae1da9f5abcec471a64d3424b17b251102d"
+  "sha256": "5831159d556dfd5b46266cfe01a0deb6153e0d992d5d1109e730a0315978fd4d"
 }
