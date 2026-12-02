@@ -1,6 +1,6 @@
 {
-  "version": "2.5.0",
-  "notes": "Ẩn nét viền SketchUp khi chụp ảnh nguồn, ảnh nguồn 1600px, prompt giống ảnh chụp thật hơn.",
+  "version": "2.6.0",
+  "notes": "Thêm tab Ghép vật thể (đánh dấu vị trí, mô tả hoặc ảnh mẫu) và tab Upscale 2K/4K (phóng to nhanh hoặc AI nâng chi tiết).",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "443cbe7ba9dc32090e633cab0aa4618ed12b0c1a0540bd5472c30f79af75d2c9"
+  "sha256": "6ac0e4806c27ea036ee82cdfdbf128ad756c4999c37e2a58ddd6228ca0888d2a"
 }
