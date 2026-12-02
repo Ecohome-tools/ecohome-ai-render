@@ -1,6 +1,6 @@
 {
-  "version": "2.6.0",
-  "notes": "Thêm tab Ghép vật thể (đánh dấu vị trí, mô tả hoặc ảnh mẫu) và tab Upscale 2K/4K (phóng to nhanh hoặc AI nâng chi tiết).",
+  "version": "2.7.0",
+  "notes": "Tab Hậu kỳ (thêm vật, đổi vật liệu/màu/ánh sáng, khoanh vùng), tab Góc phát triển (zoom, cận cảnh vật liệu, góc khác), chốt nhiều ảnh chuẩn.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "6ac0e4806c27ea036ee82cdfdbf128ad756c4999c37e2a58ddd6228ca0888d2a"
+  "sha256": "e66d5162bca95c6e2aa843cc7fd827c77fe17d5cedd1c8ebd302f62b1d3a7715"
 }
