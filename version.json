@@ -1,6 +1,6 @@
 {
-  "version": "2.3.2",
-  "notes": "Thêm ghi log chẩn đoán (ear.log) để tìm lỗi treo khi render.",
+  "version": "2.3.3",
+  "notes": "Sửa lỗi Codex đã ra ảnh nhưng plugin không dừng: tự nhận ảnh và kết thúc.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "2211d8ba0bea7e622ada5301fe4e350333024195eb7ec2bcb00c705eabbd69e5"
+  "sha256": "ccb29cff85ade9b1034d7ce0033e1a26ad2a17171f5f001989f0f06e4161e7dd"
 }
