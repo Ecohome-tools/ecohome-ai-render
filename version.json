@@ -1,6 +1,6 @@
 {
-  "version": "2.3.3",
-  "notes": "Sửa lỗi Codex đã ra ảnh nhưng plugin không dừng: tự nhận ảnh và kết thúc.",
+  "version": "2.3.4",
+  "notes": "Tự dọn file tạm, cảnh báo khi ảnh vượt mốc dung lượng, link cập nhật dự phòng qua jsDelivr.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "ccb29cff85ade9b1034d7ce0033e1a26ad2a17171f5f001989f0f06e4161e7dd"
+  "sha256": "601c823e918fbfe2a614de319ee23ba98ddfe48ff917f917ef3fda6798c4dcd3"
 }
