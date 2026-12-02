@@ -1,6 +1,6 @@
 {
-  "version": "2.11.0",
-  "notes": "Góc phát triển: Magic, AI đề xuất ~25 góc camera nghệ thuật từ ảnh. Upscale: thêm 8K và chế độ AI tách ô (tái tạo chi tiết từng ô, ghép mượt, bám hình cao).",
+  "version": "2.11.1",
+  "notes": "Magic angles nhanh hơn: gợi ý dựng sẵn tức thì (ngoại thất/nội thất) và đề xuất bằng Gemini API (~10-20 giây) thay vì chờ CLI.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "48a8becb8b71b55424b360808163d11692435b3554b10ea53b31efa7b36dca9d"
+  "sha256": "8f6f1640c29b507c4d95c2c2cd9e34d15026f78458274acbe82d5fd0bd1cebbd"
 }
