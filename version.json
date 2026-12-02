@@ -1,6 +1,6 @@
 {
-  "version": "2.4.1",
-  "notes": "AI mô tả cảnh & vật liệu dùng Codex CLI (dự phòng Claude).",
+  "version": "2.4.2",
+  "notes": "Tự kết thúc khi log Codex đã báo xong (tokens used), tránh treo chờ.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "7c4303989376a66d84f1237678cb08945c596a85e2944d8298a62eb3f946bc57"
+  "sha256": "d72ac86d3095016da8881b63bfe55f1287384165e0564c54ef66f6b9a31abe6e"
 }
