@@ -1,6 +1,6 @@
 {
-  "version": "2.4.5",
-  "notes": "Giới hạn 4 giây khi quét PATH tìm codex/claude để không treo vì ổ đĩa chậm.",
+  "version": "2.4.6",
+  "notes": "Nhường CPU cho luồng render trong SketchUp để các bước chuẩn bị không bị chậm hàng chục giây.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "5831159d556dfd5b46266cfe01a0deb6153e0d992d5d1109e730a0315978fd4d"
+  "sha256": "a4e3149fecbb350b300b61153fc82e289e1c0beb2fd38779c5ec277d1ada5173"
 }
