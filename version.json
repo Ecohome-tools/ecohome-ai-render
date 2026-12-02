@@ -1,6 +1,6 @@
 {
-  "version": "2.2.0",
-  "notes": "Bản đầu tiên có nút cập nhật.",
-  "url": "https://github.com/ecohome-tools/ecohome-ai-render/releases/latest/download/ecohome_ai_render_v2.rbz",
-  "sha256": "4fdab07dfafc07c227b890ad26a0eaca23f7965041b7ea6faf4160789eecac83"
+  "version": "2.3.0",
+  "notes": "Chế độ gọn + xem ảnh lớn, 3 mức chất lượng, 1-3 ảnh, nhớ bối cảnh theo file/scene, ảnh chốt, Claude CLI trợ lý.",
+  "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
+  "sha256": "48c92c767e4e0b7181a8519db9285d793eb7e2d1de30dfafad40632dc8ea6fce"
 }
