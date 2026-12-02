@@ -1,6 +1,6 @@
 {
-  "version": "2.10.0",
-  "notes": "Tab Lên ý tưởng (hình khối + moodboard + bộ preset ngoại thất: 16 loại công trình, 16 phong cách, 16 bối cảnh, 14 gói nhanh). Tab Ảnh thật: thêm chọn ảnh đã render từ máy.",
+  "version": "2.11.0",
+  "notes": "Góc phát triển: Magic, AI đề xuất ~25 góc camera nghệ thuật từ ảnh. Upscale: thêm 8K và chế độ AI tách ô (tái tạo chi tiết từng ô, ghép mượt, bám hình cao).",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "0eef213d35ba58c72468b5e33ada8b49fc65b1a2079bbef60a2ad4d712b2ec8e"
+  "sha256": "48a8becb8b71b55424b360808163d11692435b3554b10ea53b31efa7b36dca9d"
 }
