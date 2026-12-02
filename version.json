@@ -1,6 +1,6 @@
 {
-  "version": "2.3.5",
-  "notes": "Không ép Codex resize ảnh về kích thước ảnh nguồn (giữ độ phân giải gốc, tăng chất lượng).",
+  "version": "2.4.0",
+  "notes": "Thêm \"AI mô tả cảnh & vật liệu\": Claude xem ảnh viewport, viết mô tả tiếng Việt có cấu trúc.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "2de133967ab8967947604b5aa3b2dd6318c06494a7f7c4f2ff59175062a3cd53"
+  "sha256": "e2abd47cf8e5261e5cdcbdbafdde19be9b2af7e6bcd9006dd5f95f5745629771"
 }
