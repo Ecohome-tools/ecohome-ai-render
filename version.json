@@ -1,6 +1,6 @@
 {
-  "version": "2.9.0",
-  "notes": "Tab Ảnh thật: ảnh render → sketch màu nước → ảnh chụp thật, ghép bối cảnh thực tế.",
+  "version": "2.9.1",
+  "notes": "Sửa lỗi ảnh .jpg (upscale, Gemini) bị ghi đè bằng ảnh thu nhỏ. Tab Ảnh thật: AI mô tả vật liệu và bối cảnh, ô sửa tay, xem/sửa prompt bước 2.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "7660053e301c517e14481e390e4f067eb420694dd710549f53a86fc46085cfe2"
+  "sha256": "6388b5a7b5d676bb96cf224f67065725e7ac908a798c7b817b83e62f8cfac9db"
 }
