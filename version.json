@@ -1,6 +1,6 @@
 {
-  "version": "2.9.2",
-  "notes": "Sửa lỗi AI mô tả báo sai định dạng JSON: đọc JSON chắc hơn, báo rõ phần cuối câu trả lời khi lỗi.",
+  "version": "2.10.0",
+  "notes": "Tab Lên ý tưởng (hình khối + moodboard + bộ preset ngoại thất: 16 loại công trình, 16 phong cách, 16 bối cảnh, 14 gói nhanh). Tab Ảnh thật: thêm chọn ảnh đã render từ máy.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "25bfae3f181f5ccc7569f387d4f55d4752a6627e67f0cb778830f688b019a14b"
+  "sha256": "0eef213d35ba58c72468b5e33ada8b49fc65b1a2079bbef60a2ad4d712b2ec8e"
 }
