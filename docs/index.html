@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecohome AI Render Web</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>ECOHOME</b> AI Render <span class="ver">Web 1.0</span></div>
+  <nav id="tabbar"></nav>
+  <div class="right"><span id="bridgebadge" class="badge bad">Cầu nối: …</span></div>
+</header>
+<div id="runbox" class="runbox hidden"><div class="runbar"><div id="runbar"></div></div><span id="runstatus"></span><button id="stopbtn">Dừng</button></div>
+<main>
+  <section id="panes"></section>
+  <aside>
+    <h2>Kết quả <span id="gcount"></span></h2>
+    <div id="gallery" class="gallery"></div>
+  </aside>
+</main>
+<div id="toasts"></div>
+<script src="js/presets.js"></script>
+<script src="js/core.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
