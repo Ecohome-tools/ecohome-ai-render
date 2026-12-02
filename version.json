@@ -1,6 +1,6 @@
 {
-  "version": "2.7.0",
-  "notes": "Tab Hậu kỳ (thêm vật, đổi vật liệu/màu/ánh sáng, khoanh vùng), tab Góc phát triển (zoom, cận cảnh vật liệu, góc khác), chốt nhiều ảnh chuẩn.",
+  "version": "2.8.0",
+  "notes": "Tab Nhiều góc: render đồng bộ nhiều scene, khoá ánh sáng/vật liệu/bối cảnh, AI mô tả hướng nhìn và phong cách từ ảnh tham khảo.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "e66d5162bca95c6e2aa843cc7fd827c77fe17d5cedd1c8ebd302f62b1d3a7715"
+  "sha256": "fbe9f093aef50f0a291cffee5b8961658de6322a0bfe6185f825af134ab03966"
 }
