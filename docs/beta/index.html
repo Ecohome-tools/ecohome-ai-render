@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecohome AI Render Web</title>
+<script>try{var t=localStorage.getItem('ear_theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-kind="form" data-view="in">
+<a class="skip" href="#panes">Bỏ qua điều hướng</a>
+<header id="top">
+  <button id="navbtn" class="icon" type="button" aria-label="Danh mục" title="Danh mục"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Danh mục</span></button>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 20c-3-2-3.5-5.5 0-9 3.5 3.5 3 7 0 9z"/></svg>
+    <b>Ecohome AI Render Web</b><span class="sub">Ứng dụng AI kiến trúc &amp; nội thất</span>
+  </div>
+  <div id="viewsw" class="seg" role="group" aria-label="Chuyển vùng hiển thị">
+    <button type="button" data-view="in" class="on">Đầu vào</button><button type="button" data-view="det" class="vdet">Chi tiết vùng</button><button type="button" data-view="out">Kết quả</button>
+  </div>
+  <div class="right">
+    <button id="themebtn" class="icon" type="button" aria-label="Giao diện"></button>
+    <button id="bridgebadge" class="badge bad" type="button"><span class="dot"></span><span>Cầu nối · …</span></button>
+  </div>
+</header>
+<div id="app">
+  <nav id="nav" aria-label="Chức năng"></nav>
+  <main id="main">
+    <section id="panes" aria-label="Đầu vào"></section>
+    <aside id="results" aria-label="Kết quả">
+      <div class="rhead"><h2>Kết quả <span class="gcount num"></span></h2><button id="backdetail" class="sm" type="button">← Chi tiết vùng</button></div>
+      <div id="gallery" class="gallery"></div>
+    </aside>
+  </main>
+</div>
+<div id="banner" class="hidden"></div>
+<footer id="runbar" aria-label="Thanh chạy">
+  <div id="progress" class="hidden indet" role="status" aria-live="polite"><span id="ptext"></span><div class="pbar"><i id="pbar"></i></div><span id="pnum" class="num"></span></div>
+  <div id="runrows"></div>
+</footer>
+<div id="toasts" aria-live="polite"></div>
+<script src="js/presets.js"></script>
+<script src="js/core.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
