@@ -1,6 +1,6 @@
 {
-  "version": "2.13.0",
-  "notes": "Giao diện mới: chọn chức năng bằng một nút, thanh chạy cố định ở đáy, tab Cài đặt riêng, chế độ Sáng/Tối, thẻ kết quả gọn (Xem + ⋯), lấy ảnh từ Lịch sử, xem ảnh lớn có so sánh Trước/Sau, Hậu kỳ di chuyển/đổi kích thước vùng.",
+  "version": "2.13.1",
+  "notes": "Ảnh nguồn chụp từ viewport lấy đúng khung ảnh của camera/scene (khung Camera Studio hoặc Camera > Aspect Ratio), không còn lấy cả viewport.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "a9da48d9592cb6cc0aa8619ee97d4cfca6e384296bb6c53982a65dac0c6d5ea1"
+  "sha256": "35c043b74417adc7971ea28e0b81734e05db7aa7773ad6445185eaf36decdc33"
 }
