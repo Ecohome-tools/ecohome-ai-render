@@ -1,0 +1,834 @@
+/* Ecohome AI Render Web - giao dien cac tab */
+(function () {
+  'use strict';
+  var EAR = window.EAR, P = window.EAR_PRESETS, Q = EAR.prompts, el = EAR.el;
+  function $(id) { return document.getElementById(id); }
+  var tabs = {}, order = [];
+
+  // ---------------------------------------------------------------- tien ich giao dien
+  function field(label, node, hint) {
+    return el('div', { class: 'f' }, el('label', { text: label }), node, hint ? el('div', { class: 'hint', text: hint }) : null);
+  }
+  function textarea(id, rows, ph, shared) {
+    var a = el('textarea', { id: id, rows: rows || 2, placeholder: ph || '' });
+    a.value = EAR.store.get('f_' + id, '');
+    a.addEventListener('input', function () { EAR.store.set('f_' + id, a.value); if (a._onchange) a._onchange(); });
+    return a;
+  }
+  function input(id, ph) {
+    var a = el('input', { id: id, type: 'text', placeholder: ph || '' });
+    a.value = EAR.store.get('f_' + id, '');
+    a.addEventListener('input', function () { EAR.store.set('f_' + id, a.value); });
+    return a;
+  }
+  function select(id, list, def) {
+    var s = el('select', { id: id });
+    list.forEach(function (o) { s.appendChild(el('option', { value: o[0], text: o[1] })); });
+    s.value = EAR.store.get('s_' + id, def !== undefined ? def : list[0][0]);
+    if (s.value !== EAR.store.get('s_' + id, def !== undefined ? def : list[0][0])) s.value = list[0][0];
+    s.addEventListener('change', function () { EAR.store.set('s_' + id, s.value); });
+    return s;
+  }
+  function check(id, label, def) {
+    var c = el('input', { type: 'checkbox', id: id });
+    var v = EAR.store.get('c_' + id, def ? '1' : '0');
+    c.checked = v === '1';
+    c.addEventListener('change', function () { EAR.store.set('c_' + id, c.checked ? '1' : '0'); if (c._onchange) c._onchange(); });
+    var l = el('label', { class: 'chk' }, c, el('span', { text: label }));
+    l.input = c;
+    return l;
+  }
+  function numSel(id, max, def) {
+    var l = []; for (var i = 1; i <= max; i++) l.push([String(i), String(i)]);
+    return select(id, l, String(def || 1));
+  }
+  function modeSel(id) { return select(id, [['fast', 'Nhanh (cân bằng)'], ['quality', 'Chất lượng cao (chậm hơn)']], 'fast'); }
+  function section(title, content) { return el('div', { class: 'sec' }, title ? el('h3', { text: title }) : null, content); }
+  function goBtn(text, fn) { return el('button', { class: 'go primary', text: text, onclick: fn }); }
+  function row() { var r = el('div', { class: 'row' }); for (var i = 0; i < arguments.length; i++) if (arguments[i]) r.appendChild(arguments[i]); return r; }
+  function addTab(id, label, build) { var pane = el('div', { class: 'pane', id: 'pane_' + id }); tabs[id] = pane; order.push([id, label, build]); }
+
+  function showTab(id) {
+    EAR.$$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane_' + id); });
+    EAR.$$('#tabbar button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
+    EAR.store.set('tab', id);
+    EAR.activeSlot = null;
+  }
+  EAR.showTab = showTab;
+
+  // Chay mot luot: fn(signal) tra ve Promise<results[]>
+  function exec(phase, fn) {
+    var signal = EAR.begin(phase);
+    if (!signal) return;
+    var t0 = Date.now();
+    Promise.resolve().then(function () { return fn(signal); }).then(function (res) {
+      if (res && res.length) {
+        EAR.addResults(res);
+        var ok = res.filter(function (r) { return r.ok; }).length;
+        if (ok) EAR.toast('Xong ' + ok + ' ảnh trong ' + Math.round((Date.now() - t0) / 1000) + ' giây.');
+      }
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') EAR.toast('Đã dừng.'); else EAR.toast((e && e.message) || String(e), 'err');
+    }).then(function () { EAR.end(); });
+  }
+  function need(slot, msg) {
+    if (!slot.first()) { EAR.toast(msg || 'Hãy chọn ảnh đầu vào trước.', 'err'); return false; }
+    return true;
+  }
+  function pinBlobs(on, max) { return on ? EAR.pins().slice(0, max || 4).map(function (x) { return x.blob; }) : []; }
+  function aspectOf(selId, first) { return EAR.aspectFor($(selId).value, first); }
+  function mk(prompt, images, label, asp) { return { prompt: prompt, images: images, label: label, aspect: asp.api, fit: asp.fit }; }
+
+  // ================================================================ RENDER
+  var renderSlot, renderRefs;
+  function renderState() {
+    var sel = {};
+    P.render.groups.forEach(function (g) { sel[g.id] = $('g_' + g.id).value; });
+    return sel;
+  }
+  function renderPrompt(extra) {
+    var o = {
+      sel: renderState(), brief: $('r_brief').value, materials: $('r_mats').value, extra: $('r_extra').value, neg: $('r_neg').value,
+      edge: false, pins: $('r_pins').checked ? pinBlobs(true, 4).length : 0, refs: renderRefs.blobs.length, refine: $('r_refine').checked,
+      quality: $('r_mode').value === 'quality'
+    };
+    for (var k in (extra || {})) o[k] = extra[k];
+    return Q.render(o);
+  }
+  EAR.renderCore = function () {
+    return Q.render({ sel: renderState(), brief: $('r_brief').value, materials: $('r_mats').value, extra: $('r_extra').value, neg: $('r_neg').value, edge: false, pins: 0, refs: 0, refine: false });
+  };
+  addTab('render', 'Render', function (pane) {
+    renderSlot = EAR.slot({ label: 'Chọn ảnh nguồn', hint: 'Ảnh khối/viewport (chụp từ SketchUp, ảnh chụp màn hình, hoặc ảnh phác).', max: 1 });
+    renderRefs = EAR.slot({ label: 'Thêm ảnh tham khảo', hint: 'Ảnh tham khảo phong cách (tối đa 4, không bắt buộc).', max: 4 });
+    var man = false, pv = el('textarea', { id: 'r_prompt', rows: 9 });
+    function refresh() { if (!man) pv.value = renderPrompt(); }
+    pv.addEventListener('input', function () { man = true; $('r_auto').textContent = 'Đang dùng prompt tự chỉnh. Bấm "Tạo lại prompt" để trở về tự động.'; });
+    var brief = textarea('r_brief', 2, 'Mô tả công trình: loại không gian, phong cách, ý đồ…');
+    var mats = textarea('r_mats', 2, 'Vật liệu chính: gỗ sồi, đá marble trắng, kính…');
+    var extra = textarea('r_extra', 2, 'Yêu cầu thêm');
+    var neg = textarea('r_neg', 1, 'Tránh: chữ, người, logo…');
+    if (!neg.value) neg.value = P.render.neg || '';
+    [brief, mats, extra, neg].forEach(function (a) { a._onchange = refresh; });
+    var selBox = el('div', { class: 'grid2' });
+    P.render.groups.forEach(function (g) {
+      var s = select('g_' + g.id, g.options.map(function (o) { return [o.id, o.label]; }), g['default']);
+      s.addEventListener('change', refresh);
+      selBox.appendChild(field(g.label, s));
+    });
+    var pins = check('r_pins', 'Bám theo ảnh chuẩn đã chốt (tối đa 4)', true), refine = check('r_refine', 'Chế độ tinh chỉnh (ảnh nguồn đã là ảnh render, giữ nguyên bố cục)', false);
+    [pins, refine].forEach(function (c) { c.input.id = c.input.id; c.input._onchange = refresh; });
+    pins.input.id = 'r_pins'; refine.input.id = 'r_refine';
+    var mode = modeSel('r_mode'); mode.addEventListener('change', refresh);
+    renderRefs.onchange = refresh;
+    EAR.onPinsChange = refresh;
+    pane.appendChild(section('Ảnh nguồn', renderSlot.root));
+    pane.appendChild(section('Ảnh tham khảo', renderRefs.root));
+    pane.appendChild(section('Mô tả dự án', el('div', null, field('Mô tả', brief), field('Vật liệu', mats))));
+    pane.appendChild(section('Lựa chọn nhanh', selBox));
+    pane.appendChild(section('Yêu cầu', el('div', null, field('Yêu cầu thêm', extra), field('Tránh', neg), pins, refine)));
+    pane.appendChild(section('Prompt gửi AI', el('div', null, pv, el('div', { class: 'hint', id: 'r_auto', text: 'Prompt tự cập nhật theo lựa chọn. Bạn có thể sửa tay.' }),
+      el('button', { text: 'Tạo lại prompt', onclick: function () { man = false; $('r_auto').textContent = 'Prompt tự cập nhật theo lựa chọn. Bạn có thể sửa tay.'; refresh(); } }))));
+    var asp = EAR.aspectSelect('r_aspect'), cnt = numSel('r_count', 3, 1);
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Số phương án', cnt), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Render', function () {
+      if (!need(renderSlot)) return;
+      exec('Đang render…', function (signal) {
+        return aspectOf('r_aspect', renderSlot.first()).then(function (a) {
+          var n = +$('r_count').value, imgs = [renderSlot.first()].concat($('r_refine').checked ? [] : pinBlobs($('r_pins').checked, 4)).concat(renderRefs.blobs);
+          var pr = man ? pv.value : renderPrompt();
+          var jobs = []; for (var i = 0; i < n; i++) jobs.push(mk(pr, imgs, n > 1 ? 'Render ' + (i + 1) : 'Render', a));
+          return EAR.runJobs(jobs, { signal: signal });
+        });
+      });
+    }));
+    refresh();
+  });
+
+  // ================================================================ LEN Y TUONG (ngoai that)
+  var conBase, conMoods;
+  addTab('concept', 'Ý tưởng ngoại thất', function (pane) {
+    var C = P.con;
+    conBase = EAR.slot({ label: 'Chọn ảnh khối', hint: 'Ảnh hình khối cơ bản của công trình (chụp từ SketchUp hoặc ảnh khối thô).', max: 1 });
+    conMoods = EAR.slot({ label: 'Thêm moodboard của bạn', hint: 'Moodboard vật liệu/không khí (tối đa 4, không bắt buộc).', max: 4 });
+    function opts(list) { return list.map(function (o) { return [o.id, o.label]; }); }
+    var pack = select('k_pack', [['', '— Chọn bộ có sẵn —']].concat(opts(C.packs)), '');
+    var type = select('k_type', opts(C.types)), set = select('k_set', opts(C.settings)), lit = select('k_light', opts(C.lights)),
+      cam = select('k_cam', opts(C.cameras)), fid = select('k_fid', opts(C.fidelity), 'strict');
+    var styleBox = el('div', { class: 'chips' }), styleIn = {};
+    C.styles.forEach(function (s) {
+      var c = el('input', { type: 'checkbox', value: s.id });
+      styleIn[s.id] = c;
+      c.addEventListener('change', function () {
+        var n = Object.keys(styleIn).filter(function (k) { return styleIn[k].checked; }).length;
+        if (n > 4) { c.checked = false; EAR.toast('Chọn tối đa 4 phong cách.', 'err'); }
+      });
+      styleBox.appendChild(el('label', { class: 'chip' }, c, el('span', { text: s.label })));
+    });
+    styleIn[C.styles[0].id].checked = true;
+    pack.addEventListener('change', function () {
+      var p = null; C.packs.forEach(function (x) { if (x.id === pack.value) p = x; });
+      if (!p) return;
+      var ids = p.ids, kinds = { type: type, set: set, lit: lit, cam: cam };
+      Object.keys(styleIn).forEach(function (k) { styleIn[k].checked = false; });
+      ids.forEach(function (id) {
+        if (styleIn[id]) styleIn[id].checked = true;
+        [type, set, lit, cam].forEach(function (s) { for (var i = 0; i < s.options.length; i++) if (s.options[i].value === id) s.value = id; });
+      });
+    });
+    var moodGen = check('k_moodgen', 'AI vẽ moodboard vật liệu riêng cho từng phong cách (thêm 1 lượt/phong cách)', false);
+    var pins = check('k_pins', 'Bám theo ảnh chuẩn đã chốt', false);
+    var note = textarea('k_note', 2, 'Ghi chú của kiến trúc sư'), neg = textarea('k_neg', 1, 'Tránh'), count = numSel('k_count', 4, 2), mode = modeSel('k_mode'), asp = EAR.aspectSelect('k_aspect');
+    pane.appendChild(section('Ảnh khối', conBase.root));
+    pane.appendChild(section('Moodboard của bạn', conMoods.root));
+    pane.appendChild(section('Bộ cài sẵn', field('Công trình + phong cách + bối cảnh', pack, 'Chọn một bộ để điền nhanh các mục dưới.')));
+    pane.appendChild(section('Chi tiết', el('div', { class: 'grid2' }, field('Loại công trình', type), field('Bối cảnh', set), field('Ánh sáng / bầu trời', lit), field('Góc máy', cam), field('Mức bám khối', fid))));
+    pane.appendChild(section('Phong cách (tối đa 4)', styleBox));
+    pane.appendChild(section('Tuỳ chọn', el('div', null, moodGen, pins, field('Ghi chú', note), field('Tránh', neg))));
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Số phương án (1 phong cách)', count), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Lên phương án', function () {
+      if (!need(conBase, 'Hãy chọn ảnh khối.')) return;
+      var ids = Object.keys(styleIn).filter(function (k) { return styleIn[k].checked; });
+      if (!ids.length) { EAR.toast('Chọn ít nhất 1 phong cách.', 'err'); return; }
+      exec('Đang lên phương án…', function (signal) {
+        return aspectOf('k_aspect', conBase.first()).then(function (a) {
+          var styles = ids.map(function (id) { return C.styles.filter(function (s) { return s.id === id; })[0]; });
+          var base = { type: type.value, setting: set.value, light: lit.value, camera: cam.value, fid: fid.value, note: note.value, neg: neg.value, quality: mode.value === 'quality' };
+          var pinB = pinBlobs(pins.input.checked, 2), n = styles.length > 1 ? 1 : +count.value;
+          var moodJobs = moodGen.input.checked ? styles.map(function (s) { return mk(Q.mood(base, s), [conBase.first()], 'Moodboard · ' + s.label, a); }) : [];
+          var p0 = moodJobs.length ? EAR.runJobs(moodJobs, { signal: signal, phase: 'Đang vẽ moodboard' }) : Promise.resolve([]);
+          return p0.then(function (mres) {
+            var jobs = [];
+            styles.forEach(function (s, si) {
+              var m = mres[si] && mres[si].ok ? mres[si].blob : null;
+              var imgs = [conBase.first()].concat(m ? [m] : []).concat(conMoods.blobs).concat(pinB);
+              var o = {}; for (var k in base) o[k] = base[k];
+              o.moodGen = !!m; o.moods = conMoods.blobs.length; o.pins = pinB.length;
+              for (var i = 0; i < n; i++) jobs.push(mk(Q.concept(o, s), imgs, (n > 1 ? 'Ý tưởng ' + (i + 1) : 'Phương án') + ' · ' + s.label, a));
+            });
+            return EAR.runJobs(jobs, { signal: signal, phase: 'Đang dựng phương án' }).then(function (res) { return mres.filter(function (r) { return r.ok; }).concat(res); });
+          });
+        });
+      });
+    }));
+  });
+
+  // ================================================================ Y TUONG NOI THAT
+  var iSlot, iMoods, iZones = [], iBase = null, iMap = null, iHasMap = false, iLasso = null, iCv;
+  var I_PAL = ['#e6194b','#3cb44b','#ffe119','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45','#fabed4','#469990','#dcbeff','#9a6324','#800000','#aaffc3','#808000','#ffd8b1','#000075','#ff6f61','#2e8b57','#c71585','#00ced1','#ff8c00','#6a5acd'];
+  function iRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+  function iHex(r, g, b) { return '#' + [r, g, b].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+  function iNext() { var u = {}; iZones.forEach(function (z) { u[z.color] = 1; }); for (var i = 0; i < I_PAL.length; i++) if (!u[I_PAL[i]]) return I_PAL[i]; return iHex(Math.random() * 255 | 0, Math.random() * 255 | 0, Math.random() * 255 | 0); }
+  function iDraw() {
+    if (!iBase) return;
+    var g = iCv.getContext('2d');
+    g.globalAlpha = 1; g.drawImage(iBase, 0, 0, iCv.width, iCv.height);
+    if (iHasMap && $('i_show').checked) { g.globalAlpha = 0.62; g.drawImage(iMap, 0, 0); g.globalAlpha = 1; }
+    if (iLasso && iLasso.length) {
+      var lw = Math.max(2, iCv.width / 400);
+      g.strokeStyle = '#ff00ff'; g.lineWidth = lw; g.beginPath();
+      iLasso.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      g.stroke(); g.fillStyle = '#ff00ff';
+      iLasso.forEach(function (p) { g.fillRect(p[0] - lw * 2, p[1] - lw * 2, lw * 4, lw * 4); });
+    }
+  }
+  function iLoad(blob) {
+    iZones = []; iHasMap = false; iLasso = null;
+    if (!blob) { iBase = null; iCv.width = 10; iCv.height = 10; iRender(); return; }
+    EAR.bitmap(blob).then(function (bm) {
+      iBase = bm; var s = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+      iCv.width = Math.round(bm.width * s); iCv.height = Math.round(bm.height * s);
+      iMap = document.createElement('canvas'); iMap.width = iCv.width; iMap.height = iCv.height;
+      var g = iMap.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, iMap.width, iMap.height);
+      iRender(); iDraw();
+    });
+  }
+  // Lay mau chu dao trong ban do AI ve -> danh sach vung
+  function iFromMap(blob) {
+    return EAR.bitmap(blob).then(function (bm) {
+      var g = iMap.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bm, 0, 0, iMap.width, iMap.height);
+      var d = g.getImageData(0, 0, iMap.width, iMap.height), D = d.data, buckets = {}, tot = 0;
+      for (var i = 0; i < D.length; i += 4) {
+        var k = (D[i] >> 4) + '_' + (D[i + 1] >> 4) + '_' + (D[i + 2] >> 4);
+        var b = buckets[k] || (buckets[k] = { n: 0, r: 0, g: 0, b: 0 }); b.n++; b.r += D[i]; b.g += D[i + 1]; b.b += D[i + 2]; tot++;
+      }
+      var list = Object.keys(buckets).map(function (k) { var b = buckets[k]; return { n: b.n, c: [Math.round(b.r / b.n), Math.round(b.g / b.n), Math.round(b.b / b.n)] }; })
+        .filter(function (b) { return b.n / tot > 0.006 && (b.c[0] + b.c[1] + b.c[2]) > 40; })
+        .sort(function (a, b) { return b.n - a.n; });
+      var kept = [];
+      list.forEach(function (b) {
+        var near = kept.filter(function (k) { return Math.abs(k.c[0] - b.c[0]) + Math.abs(k.c[1] - b.c[1]) + Math.abs(k.c[2] - b.c[2]) < 48; })[0];
+        if (near) near.n += b.n; else kept.push(b);
+      });
+      list = kept.slice(0, 20);
+      // lam phang: moi diem ve mau gan nhat trong danh sach (den neu xa)
+      for (var p = 0; p < D.length; p += 4) {
+        var best = -1, bd = 2400;
+        for (var j = 0; j < list.length; j++) { var c = list[j].c, dd = (D[p] - c[0]) * (D[p] - c[0]) + (D[p + 1] - c[1]) * (D[p + 1] - c[1]) + (D[p + 2] - c[2]) * (D[p + 2] - c[2]); if (dd < bd) { bd = dd; best = j; } }
+        var cc = best >= 0 ? list[best].c : [0, 0, 0]; D[p] = cc[0]; D[p + 1] = cc[1]; D[p + 2] = cc[2];
+      }
+      g.putImageData(d, 0, 0);
+      iZones = list.map(function (b, i) { return { color: iHex(b.c[0], b.c[1], b.c[2]), name: 'Vùng ' + (i + 1), kind: 'ai', mat: '' }; });
+      iHasMap = true; iRender(); iDraw();
+    });
+  }
+  function iRender() {
+    var box = $('i_zones'); box.innerHTML = '';
+    if (!iZones.length) { box.appendChild(el('div', { class: 'hint', text: 'Chưa có vùng. Bấm "AI tô màu vùng" hoặc khoanh vùng bằng lasso.' })); return; }
+    iZones.forEach(function (z, i) {
+      var n = el('input', { type: 'text', value: z.name, placeholder: 'Tên đồ' }); n.addEventListener('input', function () { z.name = n.value; }); z._in = n;
+      var m = el('input', { type: 'text', value: z.mat || '', placeholder: 'Vật liệu (tuỳ chọn)' }); m.addEventListener('input', function () { z.mat = m.value; });
+      var c = el('input', { type: 'checkbox' }); c.checked = !z.hidden; c.addEventListener('change', function () { z.hidden = !c.checked; r.style.opacity = z.hidden ? '.45' : '1'; });
+      var r = el('div', { class: 'reg' }, el('span', { class: 'sw', style: 'background:' + z.color }), n, m, el('label', { class: 'chk', title: 'Gửi vùng này cho AI' }, c, el('span', { text: 'dùng' })),
+        z.poly ? el('button', { text: '×', onclick: function () { iErase(i); } }) : null);
+      if (z.hidden) r.style.opacity = '.45';
+      box.appendChild(r);
+    });
+  }
+  function iErase(i) {
+    var z = iZones[i], g = iMap.getContext('2d'); g.fillStyle = '#000'; g.beginPath();
+    z.poly.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.fill();
+    iZones.splice(i, 1); iRender(); iDraw();
+  }
+  function iLassoUi(on) { EAR.$$('.i_lasso').forEach(function (b) { b.classList.toggle('hidden', !on); }); $('i_lassobtn').classList.toggle('on', on); }
+  function iClose() {
+    if (!iLasso || iLasso.length < 3) { EAR.toast('Vùng lasso cần ít nhất 3 điểm.', 'err'); return; }
+    var col = iNext(), g = iMap.getContext('2d');
+    g.fillStyle = col; g.beginPath(); iLasso.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.fill();
+    iHasMap = true;
+    var z = { color: col, name: 'Vùng tay ' + (iZones.filter(function (q) { return q.poly; }).length + 1), kind: 'lasso', mat: '', poly: iLasso };
+    iZones.push(z); iLasso = null; iLassoUi(false); iRender(); iDraw();
+    if (z._in) { z._in.focus(); z._in.select(); }
+  }
+  function iMapBlob() { return EAR.canvasToBlob(iMap, 'image/png'); }
+  addTab('interior', 'Ý tưởng nội thất', function (pane) {
+    var IP = P.int;
+    iSlot = EAR.slot({ label: 'Chọn ảnh không gian', hint: 'Ảnh chụp viewport SketchUp, ảnh phác hoặc ảnh hiện trạng của căn phòng.', max: 1 });
+    iMoods = EAR.slot({ label: 'Thêm moodboard', hint: 'Ảnh moodboard vật liệu/màu (tối đa 4). AI sẽ bám sát tông màu, texture, kiểu vật liệu.', max: 4 });
+    iCv = el('canvas', { class: 'editcv' });
+    iSlot.onchange = function () { iLoad(iSlot.first()); };
+    iCv.addEventListener('click', function (e) { if (!iLasso) return; var r = iCv.getBoundingClientRect(); iLasso.push([(e.clientX - r.left) * iCv.width / r.width, (e.clientY - r.top) * iCv.height / r.height]); iDraw(); });
+    iCv.addEventListener('dblclick', function (e) {
+      if (!iLasso) return; e.preventDefault();
+      while (iLasso.length > 1) { var a = iLasso[iLasso.length - 1], b = iLasso[iLasso.length - 2]; if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 4) iLasso.pop(); else break; }
+      iClose();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!iLasso || document.querySelector('.viewer')) return;
+      if (e.key === 'Enter') { e.preventDefault(); iClose(); }
+      else if (e.key === 'Backspace' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); iLasso.pop(); iDraw(); }
+      else if (e.key === 'Escape') { iLasso = null; iLassoUi(false); iDraw(); }
+    });
+    var show = check('i_show', 'Hiện bản đồ màu', true); show.input._onchange = iDraw;
+    var useMap = check('i_usemap', 'Gửi bản đồ màu cho AI để giữ đúng vị trí từng đồ', true);
+    var zbox = el('div', { id: 'i_zones', class: 'regions' });
+    var table = textarea('i_table', 4, '- Tường: sơn limewash be ấm, mờ\n- Sàn: gỗ sồi sáng, vân thẳng\n- Tủ áo: veneer óc chó, tay nắm đồng');
+    function opts(l) { return l.map(function (o) { return [o.id, o.label]; }); }
+    var pack = select('i_pack', [['', '— Chọn gói để điền sẵn —']].concat(opts(IP.packs)), '');
+    var room = select('i_room', opts(IP.rooms)), style = select('i_style', opts(IP.styles)), fid = select('i_fid', opts(IP.fidelity)), mfid = select('i_mfid', opts(IP.moodfid));
+    var gbox = el('div', { class: 'grid2' }), gsel = {};
+    IP.groups.forEach(function (gr) { gsel[gr.id] = select('i_g_' + gr.id, opts(gr.options), 'auto'); gbox.appendChild(field(gr.label, gsel[gr.id])); });
+    pack.addEventListener('change', function () {
+      var p = IP.packs.filter(function (x) { return x.id === pack.value; })[0]; if (!p) return;
+      room.value = p.ids[0]; style.value = p.ids[1];
+      IP.groups.forEach(function (gr, k) { if (p.ids[k + 2]) gsel[gr.id].value = p.ids[k + 2]; });
+      [room, style].concat(IP.groups.map(function (gr) { return gsel[gr.id]; })).forEach(function (s) { s.dispatchEvent(new Event('change')); });
+    });
+    var moodGen = check('i_moodgen', 'Không có moodboard: AI tạo moodboard theo phong cách trước (thêm 1 lượt tạo ảnh)', false);
+    var pins = check('i_pins', 'Kèm ảnh chuẩn đã chốt', false);
+    var note = textarea('i_note', 2, 'Ghi chú thêm'), neg = textarea('i_neg', 1, 'Tránh'), cnt = numSel('i_count', 4, 2), mode = modeSel('i_mode'), asp = EAR.aspectSelect('i_aspect');
+    var pv = el('textarea', { rows: 8, placeholder: 'Bấm "Xem prompt" để xem, có thể sửa tay.' }), usePv = check('i_usepv', 'Dùng prompt đã sửa ở trên', false);
+    function state(moodGenOn) {
+      var st = IP.styles.filter(function (s) { return s.id === style.value; })[0] || IP.styles[0], o = {};
+      IP.groups.forEach(function (gr) { o[gr.id] = gsel[gr.id].value; });
+      var zs = iZones.filter(function (z) { return !z.hidden && z.name.trim(); });
+      return { st: st, o: { room: room.value, fid: fid.value, moodfid: mfid.value, zones: zs, map: useMap.input.checked && iHasMap && zs.length > 0, moodGen: moodGenOn, moods: iMoods.blobs.length, pins: pinBlobs(pins.input.checked, 2).length, table: table.value, opts: o, note: note.value, neg: neg.value, quality: mode.value === 'quality' } };
+    }
+    pane.appendChild(section('Không gian đầu vào', iSlot.root));
+    pane.appendChild(section('Bản đồ vùng (đồ vật / bề mặt)', el('div', null,
+      el('div', { class: 'hint', text: 'Web không đọc được group SketchUp, nên có 2 cách: AI tô màu từng đồ (tốn 1 lượt tạo ảnh), hoặc tự khoanh bằng lasso (bấm từng điểm, nhấp đúp hoặc Enter để đóng, Backspace bỏ điểm, Esc huỷ). Có thể kết hợp cả hai.' }),
+      row(el('button', { class: 'go', text: 'AI tô màu vùng', onclick: function () {
+        if (!need(iSlot)) return;
+        exec('AI đang tô màu các vùng…', function (signal) {
+          return EAR.genImage({ prompt: Q.zoneMap(), images: [iSlot.first()], signal: signal }).then(iFromMap).then(function () { EAR.toast('Đã tô ' + iZones.length + ' vùng. Bấm "AI nhận diện tên đồ" hoặc tự đặt tên.'); return []; });
+        });
+      } }), el('button', { id: 'i_lassobtn', text: 'Khoanh vùng (lasso)', onclick: function () { if (!iBase) return; iLasso = iLasso ? null : []; iLassoUi(!!iLasso); iDraw(); } }),
+      el('button', { class: 'i_lasso hidden', text: 'Bỏ điểm cuối', onclick: function () { if (iLasso) { iLasso.pop(); iDraw(); } } }),
+      el('button', { class: 'i_lasso hidden', text: 'Đóng vùng', onclick: iClose }),
+      el('button', { class: 'i_lasso hidden', text: 'Huỷ vùng', onclick: function () { iLasso = null; iLassoUi(false); iDraw(); } }), show),
+      iCv,
+      row(el('button', { class: 'go', text: 'AI nhận diện tên đồ', onclick: function () {
+        if (!iHasMap) { EAR.toast('Chưa có bản đồ màu.', 'err'); return; }
+        exec('AI đang nhận diện các vùng…', function (signal) {
+          return iMapBlob().then(function (mb) {
+            return EAR.genText({ prompt: Q.zoneNames(iZones), images: [iSlot.first(), mb], json: true, signal: signal });
+          }).then(function (h) {
+            (Array.isArray(h.vung) ? h.vung : []).forEach(function (v) {
+              iZones.forEach(function (z) { if (z.color.toLowerCase() === String(v.mau).toLowerCase()) { if (v.ten) z.name = String(v.ten).slice(0, 40); if (v.khong_thay) z.hidden = true; } });
+            });
+            iRender(); EAR.toast('Đã đặt tên các vùng. Kiểm tra lại.'); return [];
+          });
+        });
+      } })),
+      zbox, useMap)));
+    pane.appendChild(section('Moodboard', el('div', null, iMoods.root,
+      el('button', { class: 'go', text: 'AI phân tích moodboard → bảng vật liệu', onclick: function () {
+        if (!iMoods.blobs.length) { EAR.toast('Chưa có ảnh moodboard.', 'err'); return; }
+        exec('AI đang đọc moodboard…', function (signal) {
+          var items = iZones.filter(function (z) { return !z.hidden; }).map(function (z) { return z.name; });
+          return EAR.genText({ prompt: Q.moodTable(iMoods.blobs.length, items), images: iMoods.blobs, json: true, signal: signal }).then(function (h) {
+            table.value = (Array.isArray(h.bang) ? h.bang : []).map(function (v) { return '- ' + v.hang_muc + ': ' + [v.vat_lieu, v.mau, v.be_mat].filter(Boolean).join(', '); }).join('\n');
+            table.dispatchEvent(new Event('input'));
+            EAR.toast(h.tong_the ? 'Tổng thể: ' + h.tong_the : 'Đã lập bảng vật liệu.'); return [];
+          });
+        });
+      } }),
+      field('Bảng vật liệu (mỗi dòng: hạng mục: vật liệu, màu, bề mặt)', table), field('Mức bám moodboard', mfid), moodGen)));
+    pane.appendChild(section('Phương án', el('div', null, field('Gói nhanh', pack), el('div', { class: 'grid2' }, field('Loại phòng', room), field('Phong cách', style)), gbox,
+      field('Mức bám vị trí và hình khối đồ', fid), field('Ghi chú', note), field('Tránh', neg), pins,
+      el('button', { text: 'Xem prompt', onclick: function () { var s = state(moodGen.input.checked && !iMoods.blobs.length); pv.value = (s.o.moodGen ? '[Bước 1: moodboard]\n' + Q.intMood(s.o, s.st) + '\n\n[Bước 2: phương án]\n' : '') + Q.interior(s.o, s.st); } }), pv, usePv)));
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Số biến thể', cnt), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Lên phương án nội thất', function () {
+      if (!need(iSlot, 'Hãy chọn ảnh không gian.')) return;
+      exec('Đang dựng phương án nội thất…', function (signal) {
+        var s = state(moodGen.input.checked && !iMoods.blobs.length);
+        return Promise.all([aspectOf('i_aspect', iSlot.first()), s.o.map ? iMapBlob() : Promise.resolve(null)]).then(function (r) {
+          var a = r[0], mapB = r[1], out = [];
+          var step = s.o.moodGen ? EAR.runJobs([mk(Q.intMood(s.o, s.st), [iSlot.first()], 'Moodboard · ' + s.st.label, a)], { signal: signal, phase: 'Đang tạo moodboard' }) : Promise.resolve([]);
+          return step.then(function (mr) {
+            out = mr; var mb = mr[0] && mr[0].ok ? mr[0].blob : null;
+            s.o.moodGen = !!mb;
+            var pr = usePv.input.checked && pv.value.trim() && pv.value.indexOf('[Bước') < 0 ? pv.value : Q.interior(s.o, s.st);
+            var imgs = [iSlot.first()].concat(mapB ? [mapB] : []).concat(mb ? [mb] : []).concat(iMoods.blobs).concat(pinBlobs(pins.input.checked, 2));
+            var n = +cnt.value, jobs = [];
+            for (var i = 0; i < n; i++) jobs.push(mk(pr, imgs, 'Nội thất ' + (n > 1 ? (i + 1) + ' ' : '') + '· ' + s.st.label, a));
+            return EAR.runJobs(jobs, { signal: signal, phase: 'Đang dựng phương án' }).then(function (r2) { return out.filter(function (x) { return x.ok; }).concat(r2); });
+          });
+        });
+      });
+    }));
+  });
+
+  // ================================================================ HAU KY (khoanh vung)
+  var editSlot, editRegions = [], editCanvas, editImg = null;
+  function drawEditor() {
+    if (!editImg) return;
+    var c = editCanvas, g = c.getContext('2d');
+    g.drawImage(editImg, 0, 0, c.width, c.height);
+    editRegions.forEach(function (r, i) {
+      g.lineWidth = Math.max(2, c.width / 300);
+      g.strokeStyle = '#ff00ff'; g.fillStyle = 'rgba(255,0,255,.12)';
+      g.fillRect(r.x * c.width, r.y * c.height, r.w * c.width, r.h * c.height);
+      g.strokeRect(r.x * c.width, r.y * c.height, r.w * c.width, r.h * c.height);
+      var fs = Math.max(16, c.width / 38);
+      g.font = 'bold ' + fs + 'px sans-serif'; g.fillStyle = '#ff00ff';
+      g.fillRect(r.x * c.width, r.y * c.height, fs * 1.1, fs * 1.2);
+      g.fillStyle = '#fff'; g.fillText(String(i + 1), r.x * c.width + fs * 0.25, r.y * c.height + fs * 0.95);
+    });
+  }
+  addTab('edit', 'Hậu kỳ', function (pane) {
+    editSlot = EAR.slot({ label: 'Chọn ảnh cần chỉnh', hint: 'Ảnh render hoặc ảnh chụp. Khoanh vùng bằng chuột sau khi chọn ảnh.', max: 1 });
+    editCanvas = el('canvas', { class: 'editcv' });
+    var list = el('div', { class: 'regions' });
+    function renderList() {
+      list.innerHTML = '';
+      editRegions.forEach(function (r, i) {
+        var d = el('input', { type: 'text', placeholder: 'Vùng ' + (i + 1) + ': mô tả (ví dụ: sofa vải xám 3 chỗ)', value: r.desc || '' });
+        d.addEventListener('input', function () { r.desc = d.value; });
+        var rf = el('input', { type: 'file', accept: 'image/*', class: 'hidden' });
+        rf.addEventListener('change', function () { if (rf.files[0]) { r.ref = rf.files[0]; rb.textContent = 'Ảnh mẫu ✓'; } });
+        var rb = el('button', { text: r.ref ? 'Ảnh mẫu ✓' : 'Ảnh mẫu…', title: 'Ảnh mẫu cho vùng này (không bắt buộc)', onclick: function () { rf.click(); } });
+        list.appendChild(el('div', { class: 'reg' }, el('b', { text: String(i + 1) }), d, rb, rf, el('button', { text: '×', onclick: function () { editRegions.splice(i, 1); renderList(); drawEditor(); } })));
+      });
+    }
+    function load() {
+      var b = editSlot.first(); editRegions = []; renderList();
+      if (!b) { editImg = null; editCanvas.width = 10; editCanvas.height = 10; return; }
+      EAR.bitmap(b).then(function (bm) {
+        editImg = bm;
+        var w = bm.width, h = bm.height, s = Math.min(1, 1400 / Math.max(w, h));
+        editCanvas.width = Math.round(w * s); editCanvas.height = Math.round(h * s);
+        drawEditor();
+      });
+    }
+    editSlot.onchange = load;
+    var drag = null;
+    function pos(e) { var r = editCanvas.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
+    editCanvas.addEventListener('mousedown', function (e) { if (!editImg) return; drag = pos(e); editRegions.push({ x: drag.x, y: drag.y, w: 0, h: 0, desc: '' }); });
+    window.addEventListener('mousemove', function (e) {
+      if (!drag) return;
+      var p = pos(e), r = editRegions[editRegions.length - 1];
+      r.x = Math.min(drag.x, p.x); r.y = Math.min(drag.y, p.y); r.w = Math.abs(p.x - drag.x); r.h = Math.abs(p.y - drag.y); drawEditor();
+    });
+    window.addEventListener('mouseup', function () {
+      if (!drag) return; drag = null;
+      var r = editRegions[editRegions.length - 1];
+      if (r && (r.w < 0.01 || r.h < 0.01)) editRegions.pop();
+      if (editRegions.length > 8) { editRegions.pop(); EAR.toast('Tối đa 8 vùng.', 'err'); }
+      renderList(); drawEditor();
+    });
+    var action = select('e_action', [['add', 'Thêm vật thể vào vùng khoanh'], ['material', 'Đổi vật liệu'], ['color', 'Đổi màu'], ['light', 'Đổi ánh sáng (cả ảnh)'], ['detail', 'Sửa chi tiết']], 'add');
+    var glob = textarea('e_global', 2, 'Yêu cầu chung (ví dụ: chuyển sang ánh sáng hoàng hôn ấm)'), note = textarea('e_note', 1, 'Ghi chú thêm'), asp = EAR.aspectSelect('e_aspect'), mode = modeSel('e_mode'), cnt = numSel('e_count', 3, 1);
+    pane.appendChild(section('Ảnh cần chỉnh', editSlot.root));
+    pane.appendChild(section('Khoanh vùng (kéo chuột trên ảnh)', el('div', null, editCanvas, list, el('button', { text: 'Xoá hết vùng', onclick: function () { editRegions = []; renderList(); drawEditor(); } }))));
+    pane.appendChild(section('Việc cần làm', el('div', null, field('Kiểu chỉnh', action), field('Yêu cầu chung', glob), field('Ghi chú', note))));
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Số phương án', cnt), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Chạy hậu kỳ', function () {
+      if (!need(editSlot)) return;
+      var act = action.value, items = editRegions.filter(function (r) { return r.w > 0; });
+      if (act === 'add' && !items.length) { EAR.toast('Hãy khoanh ít nhất một vùng để thêm vật thể.', 'err'); return; }
+      if (act !== 'add' && act !== 'light' && !items.length && !glob.value.trim()) { EAR.toast('Hãy khoanh vùng hoặc nhập yêu cầu chung.', 'err'); return; }
+      exec('Đang xử lý hậu kỳ…', function (signal) {
+        return aspectOf('e_aspect', editSlot.first()).then(function (a) {
+          var imgs = [editSlot.first()], refIdx = [], ann = Promise.resolve(null);
+          if (items.length) {
+            var c = document.createElement('canvas'); c.width = editCanvas.width; c.height = editCanvas.height;
+            var g = c.getContext('2d'); g.drawImage(editImg, 0, 0, c.width, c.height);
+            var save = editRegions; editRegions = items;
+            var old = editCanvas.getContext; // ve len canvas phu
+            var tmp = editCanvas; editCanvas = c; drawEditor(); editCanvas = tmp; editRegions = save;
+            ann = EAR.canvasToBlob(c, 'image/jpeg', 0.92);
+          }
+          return ann.then(function (annBlob) {
+            if (annBlob) imgs.push(annBlob);
+            items.forEach(function (it, i) { if (it.ref) { imgs.push(it.ref); refIdx[i] = imgs.length; } });
+            var pr = act === 'add' ? Q.compose(items, refIdx, note.value) : Q.edit(act, items, refIdx, note.value, glob.value);
+            if (mode.value === 'quality') pr += '\n' + EAR.QUALITY_HINT;
+            var n = +cnt.value, jobs = []; for (var i = 0; i < n; i++) jobs.push(mk(pr, imgs, 'Hậu kỳ' + (n > 1 ? ' ' + (i + 1) : ''), a));
+            return EAR.runJobs(jobs, { signal: signal });
+          });
+        });
+      });
+    }));
+  });
+
+  // ================================================================ GOC PHAT TRIEN
+  var angSlot, magicList = [], MAXANG = 12;
+  addTab('angle', 'Góc phát triển', function (pane) {
+    angSlot = EAR.slot({ label: 'Chọn ảnh render đã duyệt', hint: 'Ảnh render đã ưng ý để phát triển thêm các góc khác.', max: 1 });
+    var angBox = el('div', { class: 'chips' }), angIn = {};
+    P.angles.forEach(function (a) {
+      var c = el('input', { type: 'checkbox', value: a.id }); angIn[a.id] = c;
+      angBox.appendChild(el('label', { class: 'chip' }, c, el('span', { text: a.label })));
+    });
+    var magicBox = el('div', { class: 'chips' }), kind = select('a_kind', [['ext', 'Ngoại thất'], ['int', 'Nội thất']], 'ext');
+    var note = textarea('a_note', 1, 'Ghi chú cho AI nghĩ góc (không bắt buộc)'), focus = input('a_focus', 'Tập trung vào (ví dụ: bàn ăn, mặt tiền)'), more = textarea('a_extra', 1, 'Ghi chú thêm khi render');
+    var asp = EAR.aspectSelect('a_aspect'), mode = modeSel('a_mode');
+    function showMagic(list) {
+      magicList = list; magicBox.innerHTML = '';
+      list.forEach(function (g, i) {
+        var c = el('input', { type: 'checkbox' }); g.cb = c;
+        magicBox.appendChild(el('label', { class: 'chip', title: g.prompt }, c, el('span', { text: g.ten + (g.nhom ? ' · ' + g.nhom : '') })));
+      });
+    }
+    function setAll(v) { magicList.forEach(function (g) { g.cb.checked = v; }); }
+    pane.appendChild(section('Ảnh gốc', angSlot.root));
+    pane.appendChild(section('Góc có sẵn', angBox));
+    pane.appendChild(section('Góc nghệ thuật (Magic)', el('div', null,
+      row(field('Loại công trình', kind), el('button', { text: 'Hiện 25 góc có sẵn (tức thì)', onclick: function () { showMagic(P.quick[kind.value].map(function (x) { return { ten: x.ten, nhom: x.nhom, prompt: x.prompt }; })); } })),
+      field('Ghi chú cho AI', note),
+      el('button', { class: 'go', text: 'AI đề xuất góc theo ảnh (mất 1–3 phút)', onclick: function () {
+        if (!need(angSlot)) return;
+        exec('AI đang nghĩ các góc camera…', function (signal) {
+          return EAR.genText({ prompt: Q.magic(note.value, 25), images: [angSlot.first()], json: true, signal: signal }).then(function (h) {
+            var l = (Array.isArray(h.goc) ? h.goc : []).filter(function (g) { return g && g.prompt; }).map(function (g) { return { ten: String(g.ten || 'Góc'), nhom: String(g.nhom || ''), prompt: String(g.prompt) }; });
+            if (!l.length) throw new Error('AI không đề xuất được góc nào.');
+            showMagic(l); EAR.toast('AI đề xuất ' + l.length + ' góc. Tick để chọn.'); return [];
+          });
+        });
+      } }),
+      row(el('button', { text: 'Chọn hết', onclick: function () { setAll(true); } }), el('button', { text: 'Bỏ chọn', onclick: function () { setAll(false); } })),
+      magicBox)));
+    pane.appendChild(section('Tuỳ chọn', el('div', null, field('Tập trung vào', focus), field('Ghi chú thêm', more), check('a_pins', 'Bám theo ảnh chuẩn đã chốt (tối đa 2)', true))));
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Render các góc đã chọn', function () {
+      if (!need(angSlot)) return;
+      var list = [];
+      P.angles.forEach(function (a) { if (angIn[a.id].checked) list.push([a.label, a.text]); });
+      magicList.forEach(function (g) { if (g.cb.checked) list.push([g.ten, g.prompt]); });
+      if (!list.length) { EAR.toast('Hãy chọn ít nhất một góc.', 'err'); return; }
+      if (list.length > MAXANG) { EAR.toast('Tối đa ' + MAXANG + ' góc mỗi lượt, hãy bỏ bớt.', 'err'); return; }
+      exec('Đang render các góc…', function (signal) {
+        return aspectOf('a_aspect', angSlot.first()).then(function (a) {
+          var pb = pinBlobs($('a_pins').checked, 2), imgs = [angSlot.first()].concat(pb);
+          var jobs = list.map(function (x) { return mk(Q.angle(x[1], pb.length, focus.value, more.value, mode.value === 'quality'), imgs, x[0], a); });
+          return EAR.runJobs(jobs, { signal: signal });
+        });
+      });
+    }));
+  });
+
+  // ================================================================ NHIEU GOC
+  var mSlot, mRefs;
+  function describeInto(names, nRef, imgs, real, fillers) {
+    return EAR.genText({ prompt: Q.describe({ names: names, nRef: nRef, materials: fillers.materials, brief: fillers.brief, real: real }), images: imgs, json: true, signal: fillers.signal }).then(Q.lockFields);
+  }
+  addTab('multi', 'Nhiều góc', function (pane) {
+    mSlot = EAR.slot({ label: 'Chọn các góc nhìn (2–8 ảnh)', hint: 'Các ảnh của CÙNG một công trình, mỗi ảnh một góc. Giữ Ctrl để chọn nhiều ảnh.', max: 8 });
+    mRefs = EAR.slot({ label: 'Thêm ảnh tham khảo', hint: 'Ảnh tham khảo phong cách (tối đa 3, không bắt buộc).', max: 3 });
+    var ctx = textarea('m_ctx', 2, 'Bối cảnh chung'), light = textarea('m_light', 2, 'Ánh sáng chung (một hướng sáng duy nhất)'), mats = textarea('m_mats', 3, 'Vật liệu (mỗi dòng một vị trí)'), style = textarea('m_style', 1, 'Phong cách từ ảnh tham khảo'), views = textarea('m_views', 3, '1) Nhìn về…; góc máy…; thấy…');
+    var useCore = check('m_core', 'Dùng mô tả và lựa chọn ở tab Render (bật/tắt)', true), useAuto = check('m_auto', 'Nếu các ô khoá còn trống, AI tự phân tích các góc trước khi render', true);
+    var strict = check('m_strict', 'Đồng bộ chặt: render góc đầu làm ảnh chuẩn rồi các góc còn lại bám theo (chậm hơn)', true), pins = check('m_pins', 'Bám theo ảnh chuẩn đã chốt', false);
+    var asp = EAR.aspectSelect('m_aspect'), mode = modeSel('m_mode');
+    function lockNow() { return { ctx: ctx.value, light: light.value, mats: mats.value, style: style.value, views: views.value }; }
+    function setLock(l) { ctx.value = l.ctx; light.value = l.light; mats.value = l.mats; style.value = l.style; views.value = l.views; [ctx, light, mats, style, views].forEach(function (a) { a.dispatchEvent(new Event('input')); }); }
+    function names() { return mSlot.blobs.map(function (b, i) { return mSlot.names[i] ? mSlot.names[i].replace(/\.[^.]+$/, '') : 'Góc ' + (i + 1); }); }
+    pane.appendChild(section('Các góc nhìn', mSlot.root));
+    pane.appendChild(section('Ảnh tham khảo', mRefs.root));
+    pane.appendChild(section('Bản khoá đồng bộ (giống nhau ở mọi góc)', el('div', null,
+      field('Bối cảnh', ctx), field('Ánh sáng', light), field('Vật liệu', mats), field('Phong cách', style), field('Mô tả từng góc', views),
+      el('button', { class: 'go', text: 'AI phân tích các góc và điền bản khoá', onclick: function () {
+        if (mSlot.blobs.length < 2) { EAR.toast('Cần ít nhất 2 ảnh.', 'err'); return; }
+        exec('AI đang phân tích các góc…', function (signal) {
+          return describeInto(names(), mRefs.blobs.length, mSlot.blobs.concat(mRefs.blobs), false, { materials: $('r_mats').value, brief: $('r_brief').value, signal: signal }).then(function (l) { setLock(l); EAR.toast('Đã điền bản khoá. Bạn có thể sửa trước khi render.'); return []; });
+        });
+      } }))));
+    pane.appendChild(section('Tuỳ chọn', el('div', null, useCore, useAuto, strict, pins)));
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Render đồng bộ các góc', function () {
+      if (mSlot.blobs.length < 2) { EAR.toast('Cần ít nhất 2 ảnh góc nhìn.', 'err'); return; }
+      exec('Đang chuẩn bị…', function (signal) {
+        var nm = names(), lock = lockNow(), filled = Object.keys(lock).some(function (k) { return lock[k].trim(); });
+        var prep = Promise.resolve(lock);
+        if (useAuto.input.checked && !filled) {
+          EAR.setStatus('AI đang phân tích các góc…', 4);
+          prep = describeInto(nm, mRefs.blobs.length, mSlot.blobs.concat(mRefs.blobs), false, { materials: $('r_mats').value, brief: $('r_brief').value, signal: signal }).then(function (l) { setLock(l); return l; })
+            .catch(function (e) { if (e.name === 'AbortError') throw e; EAR.toast('AI mô tả lỗi, render vẫn chạy: ' + e.message.slice(0, 120), 'err'); return lock; });
+        }
+        return prep.then(function (lk) {
+          return aspectOf('m_aspect', mSlot.first()).then(function (a) {
+            var pb = pinBlobs(pins.input.checked, 3), tail = pb.concat(mRefs.blobs), core = useCore.input.checked ? EAR.renderCore() : '';
+            var q = mode.value === 'quality', strictOn = strict.input.checked && !pb.length;
+            function pr(i, master) { return Q.multi({ name: nm[i], hasMaster: master, pins: pb.length, refs: mRefs.blobs.length, core: core, quality: q }, lk, i); }
+            var out = [], start = 0, master = null;
+            var first = Promise.resolve();
+            if (strictOn) {
+              first = EAR.runJobs([mk(pr(0, false), [mSlot.blobs[0]].concat(tail), nm[0], a)], { signal: signal, phase: 'Đang render ảnh chuẩn (góc đầu)' }).then(function (r) {
+                out = out.concat(r); start = 1; if (r[0].ok) master = r[0].blob; else EAR.toast('Ảnh chuẩn lỗi: các góc còn lại chỉ dựa vào bản khoá.', 'err');
+              });
+            }
+            return first.then(function () {
+              var jobs = []; for (var i = start; i < mSlot.blobs.length; i++) jobs.push(mk(pr(i, !!master), [mSlot.blobs[i]].concat(master ? [master] : []).concat(tail), nm[i], a));
+              return EAR.runJobs(jobs, { signal: signal, phase: 'Đang render các góc' }).then(function (r) { return out.concat(r); });
+            });
+          });
+        });
+      });
+    }));
+  });
+
+  // ================================================================ ANH THAT
+  var pSlot, pCtx, pRefs;
+  addTab('photo', 'Ảnh thật', function (pane) {
+    pSlot = EAR.slot({ label: 'Chọn ảnh nguồn (phác thảo hoặc ảnh đã render)', hint: 'Ảnh phác/sketch hoặc ảnh đã render. Có thể bỏ bước vẽ phác.', max: 1 });
+    pCtx = EAR.slot({ label: 'Ảnh hiện trạng xung quanh', hint: 'Ảnh thật khu vực xung quanh/cảnh nhìn qua cửa sổ (không bắt buộc).', max: 1 });
+    pRefs = EAR.slot({ label: 'Ảnh tham khảo', hint: 'Ảnh tham khảo phong cách (tối đa 3, không bắt buộc).', max: 3 });
+    var skip = check('p_skip', 'Bỏ qua bước vẽ phác (ảnh nguồn đã là phác thảo hoặc chỉ muốn chuyển ảnh thật)', false), stop = check('p_stop', 'Chỉ dừng ở bước vẽ phác (không làm ảnh thật)', false);
+    var style = select('p_style', [['watercolor', 'Màu nước'], ['pencil', 'Chì'], ['ink', 'Mực']], 'watercolor'), snote = input('p_snote', 'Ghi chú phác thảo');
+    var useR = check('p_user', 'Dùng mô tả và vật liệu ở tab Render (bật/tắt)', true);
+    var ctx = textarea('p_ctx', 2, 'Bối cảnh thực tế (cửa sổ nhìn ra gì, thời điểm trong ngày…)'), mats = textarea('p_mats', 3, 'Vật liệu thật của từng bề mặt'), extra = textarea('p_extra', 2, 'Yêu cầu thêm'), neg = textarea('p_neg', 1, 'Tránh');
+    var usePins = check('p_pins', 'Bám theo ảnh chuẩn đã chốt (tối đa 3)', false), cnt = numSel('p_count', 2, 1), mode = modeSel('p_mode'), asp = EAR.aspectSelect('p_aspect');
+    pane.appendChild(section('Ảnh nguồn', pSlot.root));
+    pane.appendChild(section('Bước 1: vẽ phác', el('div', null, skip, stop, row(field('Kiểu vẽ', style), field('Ghi chú', snote)))));
+    pane.appendChild(section('Bước 2: ảnh thật', el('div', null, pCtx.root, pRefs.root, useR, field('Bối cảnh thực tế', ctx), field('Vật liệu thật', mats),
+      el('button', { class: 'go', text: 'AI tự mô tả bối cảnh và vật liệu thật từ ảnh', onclick: function () {
+        if (!need(pSlot)) return;
+        exec('AI đang mô tả…', function (signal) {
+          return describeInto(['Ảnh nguồn'], pRefs.blobs.length, [pSlot.first()].concat(pRefs.blobs), true, { materials: useR.input.checked ? $('r_mats').value : '', brief: useR.input.checked ? $('r_brief').value : '', signal: signal }).then(function (l) {
+            ctx.value = l.ctx + (l.light ? '. Ánh sáng: ' + l.light : '') + (l.style ? '. Phong cách: ' + l.style : ''); mats.value = l.mats;
+            ctx.dispatchEvent(new Event('input')); mats.dispatchEvent(new Event('input')); EAR.toast('Đã điền mô tả. Bạn có thể sửa.'); return [];
+          });
+        });
+      } }),
+      field('Yêu cầu thêm', extra), field('Tránh', neg), usePins)));
+    pane.appendChild(section('Xuất', row(field('Tỉ lệ ảnh', asp), field('Số phương án', cnt), field('Chế độ', mode))));
+    pane.appendChild(goBtn('Tạo ảnh thật', function () {
+      if (!need(pSlot)) return;
+      exec('Đang chuyển sang ảnh thật…', function (signal) {
+        return aspectOf('p_aspect', pSlot.first()).then(function (a) {
+          var q = mode.value === 'quality', out = [];
+          var step1 = Promise.resolve(pSlot.first());
+          if (!skip.input.checked) {
+            step1 = EAR.runJobs([mk(Q.sketch(style.value, snote.value), [pSlot.first()], 'Phác thảo', a)], { signal: signal, phase: 'Đang vẽ phác' }).then(function (r) {
+              out = out.concat(r); if (!r[0].ok) throw new Error(r[0].error); return r[0].blob;
+            });
+          }
+          return step1.then(function (sk) {
+            if (stop.input.checked && !skip.input.checked) return out;
+            var pb = pinBlobs(usePins.input.checked, 3), ctxB = pCtx.first();
+            var useRender = useR.input.checked;
+            var o = { ctxPhoto: !!ctxB, pins: pb.length, refs: pRefs.blobs.length, ctxText: ctx.value, brief: useRender ? $('r_brief').value : '', materials: mats.value.trim() ? mats.value : (useRender ? $('r_mats').value : ''), extra: extra.value + (useRender && $('r_extra').value.trim() ? (extra.value ? '\n' : '') + $('r_extra').value : ''), neg: neg.value || (useRender ? $('r_neg').value : ''), quality: q };
+            var imgs = [sk].concat(ctxB ? [ctxB] : []).concat(pb).concat(pRefs.blobs), n = +cnt.value, jobs = [];
+            for (var i = 0; i < n; i++) jobs.push(mk(Q.photo(o), imgs, 'Ảnh thật' + (n > 1 ? ' ' + (i + 1) : ''), a));
+            return EAR.runJobs(jobs, { signal: signal, phase: 'Đang tạo ảnh thật' }).then(function (r) { return out.concat(r); });
+          });
+        });
+      });
+    }));
+  });
+
+  // ================================================================ UPSCALE
+  var uSlot;
+  function bigCanvas(bm, longSide) {
+    var w = bm.width, h = bm.height, s = longSide / Math.max(w, h);
+    var tw = Math.round(w * s), th = Math.round(h * s);
+    var cur = document.createElement('canvas'); cur.width = w; cur.height = h; cur.getContext('2d').drawImage(bm, 0, 0);
+    // phong to tung buoc <= 2x de net hon
+    while (cur.width < tw) {
+      var nw = Math.min(tw, cur.width * 2), nh = Math.round(nw * th / tw);
+      var n = document.createElement('canvas'); n.width = nw; n.height = nh;
+      var g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, nw, nh);
+      cur = n;
+    }
+    if (cur.width !== tw) { var f = document.createElement('canvas'); f.width = tw; f.height = th; var g2 = f.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(cur, 0, 0, tw, th); cur = f; }
+    return cur;
+  }
+  function sharpen(c, amount) {
+    var w = c.width, h = c.height, g = c.getContext('2d');
+    var b = document.createElement('canvas'); b.width = w; b.height = h;
+    var bg = b.getContext('2d'); bg.filter = 'blur(1.1px)'; bg.drawImage(c, 0, 0);
+    var a = g.getImageData(0, 0, w, h), d = bg.getImageData(0, 0, w, h), A = a.data, D = d.data;
+    for (var i = 0; i < A.length; i += 4) for (var k = 0; k < 3; k++) { var v = A[i + k] + amount * (A[i + k] - D[i + k]); A[i + k] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    g.putImageData(a, 0, 0);
+  }
+  function localUp(blob, longSide, amount) {
+    return EAR.bitmap(blob).then(function (bm) {
+      var c = bigCanvas(bm, longSide); if (bm.close) bm.close();
+      if (amount > 0) sharpen(c, amount);
+      return c;
+    });
+  }
+  function tilesUp(srcBlob, o, signal, a) {
+    return localUp(srcBlob, o.long, 0.35).then(function (big) {
+      var W = big.width, H = big.height, g = o.grid, ov = 0.14;
+      var tw = W / (g - (g - 1) * ov), th = H / (g - (g - 1) * ov), rects = [];
+      for (var r = 0; r < g; r++) for (var c = 0; c < g; c++) {
+        var x = Math.round(c * tw * (1 - ov)), y = Math.round(r * th * (1 - ov));
+        rects.push({ r: r, c: c, x: Math.min(x, W - Math.round(tw)), y: Math.min(y, H - Math.round(th)), w: Math.round(tw), h: Math.round(th) });
+      }
+      var ctx = document.createElement('canvas'), cs = 1280 / Math.max(W, H); ctx.width = Math.round(W * cs); ctx.height = Math.round(H * cs);
+      ctx.getContext('2d').drawImage(big, 0, 0, ctx.width, ctx.height);
+      return EAR.canvasToBlob(ctx, 'image/jpeg', 0.9).then(function (ctxB) {
+        return Promise.all(rects.map(function (t) {
+          var tc = document.createElement('canvas'); tc.width = t.w; tc.height = t.h;
+          tc.getContext('2d').drawImage(big, t.x, t.y, t.w, t.h, 0, 0, t.w, t.h);
+          return EAR.canvasToBlob(tc, 'image/jpeg', 0.95);
+        })).then(function (tb) {
+          var jobs = rects.map(function (t, i) { return { prompt: Q.tile({ grid: g, strength: o.strength }, t.r, t.c), images: [tb[i], ctxB], label: 'Ô ' + (t.r + 1) + '-' + (t.c + 1), aspect: null }; });
+          return EAR.runJobs(jobs, { signal: signal, phase: 'AI tái tạo chi tiết từng ô' }).then(function (res) {
+            var bad = res.filter(function (x) { return !x.ok; });
+            if (bad.length) throw new Error('Có ' + bad.length + ' ô lỗi: ' + bad[0].error);
+            var alpha = { high: 0.6, mid: 0.82, low: 1 }[o.fid] || 0.6;
+            var out = document.createElement('canvas'); out.width = W; out.height = H;
+            var og = out.getContext('2d'); og.drawImage(big, 0, 0);
+            return rects.reduce(function (p, t, i) {
+              return p.then(function () {
+                return EAR.bitmap(res[i].blob).then(function (ab) {
+                  var ac = document.createElement('canvas'); ac.width = t.w; ac.height = t.h;
+                  var ag = ac.getContext('2d'); ag.imageSmoothingQuality = 'high'; ag.drawImage(ab, 0, 0, t.w, t.h); if (ab.close) ab.close();
+                  var src = big.getContext('2d').getImageData(t.x, t.y, t.w, t.h), ai = ag.getImageData(0, 0, t.w, t.h), S = src.data, A = ai.data;
+                  var ms = [0, 0, 0], ma = [0, 0, 0], n = S.length / 4;
+                  for (var p2 = 0; p2 < S.length; p2 += 4) for (var k = 0; k < 3; k++) { ms[k] += S[p2 + k]; ma[k] += A[p2 + k]; }
+                  var gain = [0, 1, 2].map(function (k) { var v = ma[k] > 0 ? ms[k] / ma[k] : 1; return Math.max(0.85, Math.min(1.15, v)); });
+                  var fx = Math.round(t.w * ov * 0.5), fy = Math.round(t.h * ov * 0.5);
+                  for (var yy = 0; yy < t.h; yy++) {
+                    var wy = 1; if (t.r > 0 && yy < fy * 2) wy = Math.min(wy, yy / (fy * 2)); if (t.r < g - 1 && yy > t.h - fy * 2) wy = Math.min(wy, (t.h - yy) / (fy * 2));
+                    for (var xx = 0; xx < t.w; xx++) {
+                      var wx = 1; if (t.c > 0 && xx < fx * 2) wx = Math.min(wx, xx / (fx * 2)); if (t.c < g - 1 && xx > t.w - fx * 2) wx = Math.min(wx, (t.w - xx) / (fx * 2));
+                      var w = Math.max(0, Math.min(1, wx * wy)) * alpha, q = (yy * t.w + xx) * 4;
+                      for (var kk = 0; kk < 3; kk++) { var av = Math.max(0, Math.min(255, A[q + kk] * gain[kk])); S[q + kk] = S[q + kk] * (1 - w) + av * w; }
+                    }
+                  }
+                  og.putImageData(src, t.x, t.y);
+                });
+              });
+            }, Promise.resolve()).then(function () { return out; });
+          });
+        });
+      });
+    });
+  }
+  addTab('upscale', 'Upscale', function (pane) {
+    uSlot = EAR.slot({ label: 'Chọn ảnh cần phóng to', hint: 'Ảnh render cần làm nét và phóng to.', max: 1 });
+    var long = select('u_long', [['2048', '2K (cạnh dài 2048)'], ['3840', '4K (3840)'], ['7680', '8K (7680)']], '3840');
+    var method = select('u_method', [['local', 'Phóng to + làm nét ngay trên máy (miễn phí, không dùng AI)'], ['ai', 'AI làm nét cả ảnh rồi phóng to'], ['tiles', 'AI chia ô (2x2, 3x3, 4x4) tái tạo chi tiết, bám hình cao']], 'local');
+    var strength = select('u_strength', [['keep', 'Bám hình (chỉ làm nét)'], ['more', 'Tái tạo thêm chi tiết']], 'keep');
+    var grid = select('u_grid', [['2', '2x2 (4 lượt AI)'], ['3', '3x3 (9 lượt AI)'], ['4', '4x4 (16 lượt AI)']], '2');
+    var fid = select('u_fid', [['high', 'Bám hình cao (trộn 60% AI)'], ['mid', 'Cân bằng (82%)'], ['low', 'Ưu tiên chi tiết AI (100%)']], 'high');
+    pane.appendChild(section('Ảnh nguồn', uSlot.root));
+    pane.appendChild(section('Cách làm', el('div', null, field('Kích thước đích', long), field('Phương pháp', method), field('Mức tái tạo (AI)', strength), field('Số ô', grid, 'Nhiều ô hơn: mỗi ô nhỏ hơn nên chi tiết đúng hơn, nhưng tốn nhiều lượt dùng gói hơn.'), field('Độ bám hình', fid))));
+    pane.appendChild(goBtn('Phóng to', function () {
+      if (!need(uSlot)) return;
+      var m = method.value, L = +long.value;
+      if (m === 'tiles' && +grid.value >= 3 && !confirm('Chế độ ' + grid.value + 'x' + grid.value + ' dùng ' + (grid.value * grid.value) + ' lượt tạo ảnh của gói bạn. Tiếp tục?')) return;
+      exec('Đang phóng to…', function (signal) {
+        var finish = function (canvas, label) { return EAR.canvasToBlob(canvas, 'image/jpeg', 0.95).then(function (b) { return [{ ok: true, blob: b, label: label }]; }); };
+        if (m === 'local') return localUp(uSlot.first(), L, 0.6).then(function (c) { return finish(c, 'Upscale ' + c.width + 'x' + c.height); });
+        if (m === 'ai') {
+          return EAR.runJobs([{ prompt: Q.enhance(strength.value), images: [uSlot.first()], label: 'AI làm nét', aspect: null }], { signal: signal, phase: 'AI đang làm nét' }).then(function (r) {
+            if (!r[0].ok) return r;
+            return localUp(r[0].blob, L, 0.3).then(function (c) { return finish(c, 'AI + Upscale ' + c.width + 'x' + c.height); });
+          });
+        }
+        return tilesUp(uSlot.first(), { long: L, grid: +grid.value, fid: fid.value, strength: strength.value }, signal).then(function (c) { return finish(c, 'Chia ô ' + grid.value + 'x' + grid.value + ' · ' + c.width + 'x' + c.height); });
+      });
+    }));
+  });
+
+  // ================================================================ CAI DAT
+  addTab('settings', 'Cài đặt', function (pane) {
+    var url = input('st_url', 'http://127.0.0.1:7788'); url.value = EAR.store.get('bridge', 'http://127.0.0.1:7788');
+    url.addEventListener('input', function () { EAR.store.set('bridge', url.value.trim()); });
+    var eff = select('st_eff', [['low', 'Nhanh (low)'], ['medium', 'Vừa (medium)'], ['high', 'Kỹ (high)']], EAR.store.get('effort', 'medium'));
+    eff.addEventListener('change', function () { EAR.store.set('effort', eff.value); });
+    var te = select('st_te', [['auto', 'Tự chọn (Codex trước, rồi Claude)'], ['codex', 'Codex (ChatGPT)'], ['claude', 'Claude']], EAR.store.get('textengine', 'auto'));
+    te.addEventListener('change', function () { EAR.store.set('textengine', te.value); });
+    var st = el('div', { class: 'bstat', id: 'bstat', text: 'Chưa kiểm tra.' });
+    function test() { st.textContent = 'Đang kiểm tra…'; EAR.ping().then(function (b) { setBridgeBadge(); st.textContent = b.ok ? 'Đã nối được cầu nối. Codex: ' + (b.codex ? 'có' : 'CHƯA có') + ' · Claude: ' + (b.claude ? 'có' : 'chưa có') : 'Chưa nối được. Hãy chạy start-bridge.bat rồi bấm Kiểm tra lại.'; }); }
+    pane.appendChild(section('Cách chạy (không cần API key, không tính tiền token)', el('div', { class: 'help' },
+      el('p', { text: 'Web app dùng Codex CLI (gói ChatGPT) và Claude CLI (gói Claude) đã đăng nhập trên máy bạn, qua một chương trình nhỏ gọi là "cầu nối". Chỉ tốn hạn mức của gói đăng ký.' }),
+      el('ol', null,
+        el('li', { text: 'Cài Node.js (nodejs.org) nếu máy chưa có.' }),
+        el('li', { text: 'Mở cmd, chạy: npm install -g @openai/codex rồi codex login (đăng nhập tài khoản ChatGPT). Plugin SketchUp của bạn đã cài sẵn thì bỏ qua bước này.' }),
+        el('li', {}, 'Tải ', el('a', { href: 'bridge/ecohome-bridge.js', download: 'ecohome-bridge.js', text: 'ecohome-bridge.js' }), ' và ', el('a', { href: 'bridge/start-bridge.bat', download: 'start-bridge.bat', text: 'start-bridge.bat' }), ', đặt chung một thư mục.'),
+        el('li', { text: 'Bấm đúp start-bridge.bat, giữ cửa sổ đen đó mở khi dùng web app.' }),
+        el('li', { text: 'Quay lại đây bấm "Kiểm tra lại".' })))));
+    pane.appendChild(section('Kết nối', el('div', null, field('Địa chỉ cầu nối', url), field('Mức suy nghĩ khi tạo ảnh (Codex)', eff), field('AI viết mô tả/góc nghệ thuật dùng', te), el('button', { text: 'Kiểm tra lại', onclick: test }), st)));
+    pane.appendChild(section('Lưu ý', el('div', { class: 'help' },
+      el('p', { text: 'Ảnh tạo ra do Codex quyết định kích thước, tỉ lệ bạn chọn được áp bằng cách cắt giữa cho đúng. Mỗi ảnh tốn 1 lượt tạo ảnh của gói ChatGPT.' }),
+      el('p', { text: 'Upscale "trên máy" miễn phí và không dùng AI. Chế độ chia ô tốn nhiều lượt (2x2 = 4, 4x4 = 16).' }))));
+    test();
+  });
+
+  // ---------------------------------------------------------------- dung khung
+  function setBridgeBadge() {
+    var b = $('bridgebadge'); if (!b) return;
+    b.className = 'badge ' + (EAR.bridge.ok ? (EAR.bridge.codex ? 'ok' : 'warn') : 'bad');
+    b.textContent = EAR.bridge.ok ? (EAR.bridge.codex ? 'Cầu nối: sẵn sàng' : 'Cầu nối: thiếu Codex') : 'Cầu nối: chưa chạy';
+    b.title = 'Bấm để mở Cài đặt';
+  }
+  function boot() {
+    var bar = $('tabbar'), main = $('panes');
+    order.forEach(function (t) {
+      bar.appendChild(el('button', { text: t[1], 'data-tab': t[0], onclick: function () { showTab(t[0]); } }));
+      main.appendChild(tabs[t[0]]);
+    });
+    order.forEach(function (t) { t[2](tabs[t[0]]); });
+    $('bridgebadge').addEventListener('click', function () { showTab('settings'); });
+    $('stopbtn').addEventListener('click', EAR.cancel);
+    EAR.actions = [
+      { label: '→ Góc', fn: function (it) { angSlot.add(it.blob, 'ket_qua.jpg'); showTab('angle'); } },
+      { label: '→ Ảnh thật', fn: function (it) { pSlot.add(it.blob, 'ket_qua.jpg'); showTab('photo'); } },
+      { label: '→ Hậu kỳ', fn: function (it) { editSlot.add(it.blob, 'ket_qua.jpg'); showTab('edit'); } },
+      { label: '→ Nội thất', fn: function (it) { iSlot.add(it.blob, 'ket_qua.jpg'); showTab('interior'); } },
+      { label: '→ Upscale', fn: function (it) { uSlot.add(it.blob, 'ket_qua.jpg'); showTab('upscale'); } },
+      { label: '→ Nhiều góc', fn: function (it) { mSlot.add(it.blob, 'goc_' + (mSlot.blobs.length + 1)); showTab('multi'); } },
+      { label: '→ Render', fn: function (it) { renderSlot.add(it.blob, 'ket_qua.jpg'); var r = $('r_refine'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); } showTab('render'); } }
+    ];
+    showTab(tabs[EAR.store.get('tab', 'render')] ? EAR.store.get('tab', 'render') : 'render');
+    EAR.loadHistory();
+    EAR.ping().then(setBridgeBadge);
+    setInterval(function () { if (!EAR.run.busy) EAR.ping().then(setBridgeBadge); }, 15000);
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})();
