@@ -81,6 +81,7 @@
     document.body.dataset.tab = id;
     document.body.classList.remove('showres', 'navopen');
     EAR.store.set('tab', id);
+    var ct = $('curtab'); if (ct) ct.textContent = meta[id].label;
     EAR.activeSlot = null;
     EAR.renderGallery();
     window.dispatchEvent(new Event('resize'));
@@ -1021,6 +1022,7 @@
     b.appendChild(el('span', { class: 'dot' }));
     b.appendChild(el('span', { text: 'Cầu nối · ' + ({ ok: 'Sẵn sàng', warn: 'Thiếu Codex', bad: 'Chưa chạy' })[s] }));
     b.title = s === 'ok' ? 'Xem chi tiết kết nối' : 'Mở hướng dẫn khởi động cầu nối';
+    b.setAttribute('aria-label', 'Cầu nối: ' + ({ ok: 'Sẵn sàng', warn: 'Thiếu Codex', bad: 'Chưa chạy' })[s] + '. ' + b.title);
   }
   function boot() {
     var nav = $('nav'), main = $('panes'), rows = $('runrows'), grp = null;
@@ -1056,7 +1058,8 @@
     EAR.$$('.go').forEach(function (b) { if (!b.classList.contains('go-main') && !b.classList.contains('sm')) b.classList.add('sm'); });
     $('bridgebadge').addEventListener('click', function () { showTab('settings'); });
     $('themebtn').addEventListener('click', function () { var c = EAR.store.get('theme', 'system'); EAR.applyTheme(c === 'light' ? 'dark' : c === 'dark' ? 'system' : 'light'); });
-    $('navbtn').addEventListener('click', function () { document.body.classList.toggle('navopen'); });
+    $('navbtn').addEventListener('click', function (e) { e.stopPropagation(); document.body.classList.toggle('navopen'); });
+    document.addEventListener('click', function (e) { if (document.body.classList.contains('navopen') && !e.target.closest('#nav')) document.body.classList.remove('navopen'); });
     $('backdetail').addEventListener('click', function () { document.body.classList.remove('showres'); });
     EAR.$$('#viewsw button').forEach(function (b) { b.onclick = function () { document.body.dataset.view = b.dataset.view; EAR.$$('#viewsw button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
     function send(slotFn, tab, pre) {

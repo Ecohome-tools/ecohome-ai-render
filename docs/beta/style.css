@@ -63,7 +63,7 @@ a{color:var(--focus)}
 .brand .sub{color:var(--mut);font-size:12px;border-left:1px solid var(--line);padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo{width:26px;height:26px;fill:none;stroke:#3f9f6c;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 #top .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-#navbtn,#viewsw{display:none}
+#navbtn,#viewsw,#curtab{display:none}
 .badge{min-height:32px;height:32px;border-radius:999px;font-size:13px;line-height:18px;padding:0 12px;gap:8px;border:1px solid}
 .badge .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 .badge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
@@ -330,3 +330,22 @@ body.busy #banner{bottom:calc(var(--runh) + 44px)}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* dien thoai: header 2 hang */
+@media (max-width:599px){
+  :root{--top:92px}
+  #top{height:var(--top);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:44px 36px;gap:4px 8px;padding:4px 10px 8px;align-items:center}
+  #navbtn{grid-column:1;grid-row:1}
+  .brand{grid-column:2;grid-row:1;gap:6px}
+  .brand b{display:none}
+  #curtab{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logo{width:22px;height:22px}
+  #top .right{grid-column:3;grid-row:1;margin:0;gap:6px}
+  #viewsw{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;gap:4px;width:100%}
+  #viewsw button{flex:1;min-height:34px;padding:4px 6px;font-size:13px}
+  .badge{padding:0 10px}
+  .badge span:last-child{display:none}
+  #themebtn{min-width:34px;min-height:34px;padding:4px}
+  #toasts{left:10px;right:10px;max-width:none}
+}
+
+@media (max-width:959px){body.navopen::after{content:"";position:fixed;inset:var(--top) 0 0 0;background:rgba(10,14,12,.35);z-index:55}}
