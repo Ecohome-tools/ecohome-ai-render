@@ -176,6 +176,7 @@ function genImageAgy(j, onKill) {
     if (!file) {
       var tail = lg.replace(/\s+/g, ' ').slice(-300);
       if (/authentication required|not authenticated|login/i.test(lg)) throw new Error('Antigravity chưa đăng nhập. Mở cmd chạy agy, chọn Google OAuth để đăng nhập, rồi thử lại.');
+      if (/generate_image|image-generator/i.test(lg) && /HTTP 500|INTERNAL|Internal error/i.test(lg)) throw new Error('Máy tạo ảnh của Google (Antigravity) báo lỗi 500. Có thể máy chủ Google đang lỗi tạm thời, hoặc gói hiện tại (Starter Quota) chưa được tạo ảnh. Thử lại sau, hoặc chuyển AI tạo ảnh về Codex trong Cài đặt.');
       if (/quota|rate limit|RESOURCE_EXHAUSTED|baseline/i.test(lg)) throw new Error('Antigravity báo hết hạn mức của gói Google. Log: ' + tail);
       throw new Error('Antigravity chạy xong nhưng không tạo ra ảnh (có thể gói hiện tại không cho tạo ảnh trong CLI). Log: ' + tail);
     }
