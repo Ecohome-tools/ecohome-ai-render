@@ -1,6 +1,6 @@
 {
-  "version": "2.13.1",
-  "notes": "Ảnh nguồn chụp từ viewport lấy đúng khung ảnh của camera/scene (khung Camera Studio hoặc Camera > Aspect Ratio), không còn lấy cả viewport.",
+  "version": "2.14.0",
+  "notes": "Thêm lựa chọn \"AI phân tích ảnh\" trong Cài đặt AI: Codex, Claude hoặc Antigravity (Gemini, gói Google AI). Dùng cho AI mô tả, nhiều góc, góc phát triển, đặt tên vùng, moodboard.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "35c043b74417adc7971ea28e0b81734e05db7aa7773ad6445185eaf36decdc33"
+  "sha256": "d344a78940c227ec8390d4bd503bf8ebecab56417c8fccf815d1453b0397dfc2"
 }
