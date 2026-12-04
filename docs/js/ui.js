@@ -975,8 +975,10 @@
     url.addEventListener('input', function () { EAR.store.set('bridge', url.value.trim()); });
     var eff = select('st_eff', [['low', 'Nhanh (low)'], ['medium', 'Vừa (medium)'], ['high', 'Kỹ (high)']], EAR.store.get('effort', 'medium'));
     eff.addEventListener('change', function () { EAR.store.set('effort', eff.value); });
-    var te = select('st_te', [['auto', 'Tự chọn (Codex trước, rồi Claude)'], ['codex', 'Codex (ChatGPT)'], ['claude', 'Claude']], EAR.store.get('textengine', 'auto'));
+    var te = select('st_te', [['auto', 'Tự chọn (Codex, rồi Claude, rồi Antigravity)'], ['codex', 'Codex (ChatGPT)'], ['claude', 'Claude'], ['agy', 'Antigravity (Gemini)']], EAR.store.get('textengine', 'auto'));
     te.addEventListener('change', function () { EAR.store.set('textengine', te.value); });
+    var ie = select('st_ie', [['codex', 'Codex (gói ChatGPT)'], ['agy', 'Antigravity (gói Google AI)']], EAR.store.get('imgengine', 'codex'));
+    ie.addEventListener('change', function () { EAR.store.set('imgengine', ie.value); EAR.testBridge(); });
     var th = el('select', { id: 'st_theme', class: 'themesel' }, el('option', { value: 'light', text: 'Sáng' }), el('option', { value: 'dark', text: 'Tối' }), el('option', { value: 'system', text: 'Theo hệ thống' }));
     th.addEventListener('change', function () { EAR.applyTheme(th.value); });
     var st = el('div', { class: 'bstat', id: 'bstat', role: 'status' });
@@ -985,27 +987,33 @@
       st.className = 'bstat'; st.textContent = 'Đang kiểm tra…';
       return EAR.ping().then(function (b) {
         setBridgeBadge();
-        st.className = 'bstat ' + (b.ok ? (b.codex ? 'ok' : 'warn') : 'bad');
-        st.textContent = b.ok ? (b.codex ? 'Cầu nối đang chạy. Codex: có · Claude: ' + (b.claude ? 'có' : 'chưa có') + '.' : 'Cầu nối đang chạy nhưng chưa tìm thấy Codex CLI.') : 'Chưa nối được cầu nối tại ' + EAR.cfg().url + '.';
+        var ie2 = EAR.cfg().imgEngine, ready = EAR.imgReady();
+        function yn(v) { return v ? 'có' : 'chưa có'; }
+        st.className = 'bstat ' + (b.ok ? (ready ? 'ok' : 'warn') : 'bad');
+        st.textContent = b.ok ? (ready ? 'Cầu nối đang chạy. Codex: ' + yn(b.codex) + ' · Claude: ' + yn(b.claude) + ' · Antigravity: ' + yn(b.agy) + '.' : 'Cầu nối đang chạy nhưng chưa tìm thấy ' + (ie2 === 'agy' ? 'Antigravity CLI (agy)' : 'Codex CLI') + '.') : 'Chưa nối được cầu nối tại ' + EAR.cfg().url + '.';
         guide.innerHTML = '';
         if (!b.ok) guide.appendChild(el('ol', null,
           el('li', { text: 'Cài Node.js (nodejs.org) nếu máy chưa có.' }),
           el('li', {}, 'Tải ', el('a', { href: 'bridge/ecohome-bridge.js', download: 'ecohome-bridge.js', text: 'ecohome-bridge.js' }), ' và ', el('a', { href: 'bridge/start-bridge.bat', download: 'start-bridge.bat', text: 'start-bridge.bat' }), ', đặt chung một thư mục.'),
           el('li', { text: 'Bấm đúp start-bridge.bat, giữ cửa sổ đen đó mở khi dùng web app.' }),
           el('li', { text: 'Bấm "Kiểm tra kết nối".' })));
-        else if (!b.codex) guide.appendChild(el('ol', null,
+        else if (!ready && ie2 === 'agy') guide.appendChild(el('ol', null,
+          el('li', { text: 'Mở PowerShell, chạy: irm https://antigravity.google/cli/install.ps1 | iex' }),
+          el('li', { text: 'Mở cửa sổ cmd mới, chạy: agy rồi chọn Google OAuth, đăng nhập tài khoản Google có gói AI. Đăng nhập xong gõ /quit.' }),
+          el('li', { text: 'Tắt rồi mở lại start-bridge.bat (bản cầu nối mới, tải lại ở bước trên nếu cần), sau đó bấm "Kiểm tra kết nối".' })));
+        else if (!ready) guide.appendChild(el('ol', null,
           el('li', { text: 'Mở cmd, chạy: npm install -g @openai/codex' }),
           el('li', { text: 'Chạy: codex login và đăng nhập tài khoản ChatGPT.' }),
           el('li', { text: 'Tắt rồi mở lại start-bridge.bat, sau đó bấm "Kiểm tra kết nối".' })));
-        else guide.appendChild(el('p', { text: 'Sẵn sàng. Mỗi ảnh tốn 1 lượt tạo ảnh của gói ChatGPT, không tính tiền token.' }));
+        else guide.appendChild(el('p', { text: ie2 === 'agy' ? 'Sẵn sàng. Ảnh dùng hạn mức Antigravity của gói Google AI (gói Plus hạn mức rất thấp, có thể bị khoá theo tuần).' : 'Sẵn sàng. Mỗi ảnh tốn 1 lượt tạo ảnh của gói ChatGPT, không tính tiền token.' }));
       });
     };
     pane.appendChild(section('Trạng thái cầu nối', el('div', null, st, guide)));
-    pane.appendChild(section('Kết nối', el('div', null, field('Địa chỉ cầu nối', url), field('Mức suy nghĩ khi tạo ảnh (Codex)', eff), field('AI viết mô tả / góc nghệ thuật', te))));
+    pane.appendChild(section('Kết nối', el('div', null, field('Địa chỉ cầu nối', url), field('AI tạo ảnh', ie), field('Mức suy nghĩ khi tạo ảnh (Codex)', eff), field('AI viết mô tả / góc nghệ thuật', te))));
     pane.appendChild(section('Giao diện', field('Chế độ giao diện', th)));
     pane.appendChild(section('Lưu ý', el('div', { class: 'help' },
-      el('p', { text: 'Web dùng Codex CLI (gói ChatGPT) và Claude CLI (gói Claude) đã đăng nhập trên máy bạn, qua "cầu nối". Không cần API key.' }),
-      el('p', { text: 'Codex tự quyết kích thước ảnh; tỉ lệ bạn chọn được áp bằng cách cắt giữa cho đúng.' }),
+      el('p', { text: 'Web dùng Codex CLI (gói ChatGPT), Claude CLI (gói Claude) và Antigravity CLI (gói Google AI) đã đăng nhập trên máy bạn, qua "cầu nối". Không cần API key.' }),
+      el('p', { text: 'AI tự quyết kích thước ảnh; tỉ lệ bạn chọn được áp bằng cách cắt giữa cho đúng.' }),
       el('p', { text: 'Upscale "trên máy" miễn phí, không dùng AI. Chế độ chia ô tốn nhiều lượt (2×2 = 4, 4×4 = 16).' }))));
     var b = EAR.ibtn('retry', 'Kiểm tra kết nối', { class: 'primary go-main', 'data-label': 'Kiểm tra kết nối' });
     b.onclick = function () { EAR.testBridge(); };
@@ -1016,13 +1024,13 @@
   // ---------------------------------------------------------------- dung khung
   function setBridgeBadge() {
     var b = $('bridgebadge'); if (!b) return;
-    var s = EAR.bridge.ok ? (EAR.bridge.codex ? 'ok' : 'warn') : 'bad';
+    var s = EAR.bridge.ok ? (EAR.imgReady() ? 'ok' : 'warn') : 'bad';
     b.className = 'badge ' + s;
     b.innerHTML = '';
     b.appendChild(el('span', { class: 'dot' }));
-    b.appendChild(el('span', { text: 'Cầu nối · ' + ({ ok: 'Sẵn sàng', warn: 'Thiếu Codex', bad: 'Chưa chạy' })[s] }));
+    b.appendChild(el('span', { text: 'Cầu nối · ' + ({ ok: 'Sẵn sàng', warn: 'Thiếu ' + (EAR.cfg().imgEngine === 'agy' ? 'agy' : 'Codex'), bad: 'Chưa chạy' })[s] }));
     b.title = s === 'ok' ? 'Xem chi tiết kết nối' : 'Mở hướng dẫn khởi động cầu nối';
-    b.setAttribute('aria-label', 'Cầu nối: ' + ({ ok: 'Sẵn sàng', warn: 'Thiếu Codex', bad: 'Chưa chạy' })[s] + '. ' + b.title);
+    b.setAttribute('aria-label', 'Cầu nối: ' + ({ ok: 'Sẵn sàng', warn: 'Thiếu ' + (EAR.cfg().imgEngine === 'agy' ? 'agy' : 'Codex'), bad: 'Chưa chạy' })[s] + '. ' + b.title);
   }
   function boot() {
     var nav = $('nav'), main = $('panes'), rows = $('runrows'), grp = null;

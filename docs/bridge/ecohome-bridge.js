@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Ecohome AI Render - cau noi chay tren may ban (khong can API key).
- * Web app goi cau noi nay, cau noi goi Codex CLI (goi ChatGPT) hoac Claude CLI (goi Claude)
- * da dang nhap san tren may. Chi dung han muc cua goi dang ky, khong tinh tien token.
+ * Web app goi cau noi nay, cau noi goi Codex CLI (goi ChatGPT), Claude CLI (goi Claude)
+ * hoac Antigravity CLI - agy (goi Google AI) da dang nhap san tren may. Chi dung han muc cua goi dang ky, khong tinh tien token.
  * Chay: node ecohome-bridge.js   (hoac bam file start-bridge.bat)
  */
 'use strict';
@@ -27,6 +27,7 @@ var found = {};
 function which(names) {
   var dirs = (process.env.PATH || '').split(path.delimiter);
   if (WIN && process.env.APPDATA) dirs.push(path.join(process.env.APPDATA, 'npm'));
+  if (WIN && process.env.LOCALAPPDATA) dirs.push(path.join(process.env.LOCALAPPDATA, 'agy', 'bin'));
   dirs.push(path.join(os.homedir(), '.local', 'bin'), path.join(os.homedir(), '.npm-global', 'bin'), '/usr/local/bin');
   for (var i = 0; i < dirs.length; i++) for (var j = 0; j < names.length; j++) {
     var f = path.join(dirs[i], names[j]);
@@ -37,6 +38,7 @@ function which(names) {
 function detect() {
   found.codex = process.env.EAR_CODEX || which(WIN ? ['codex.cmd', 'codex.exe', 'codex'] : ['codex']);
   found.claude = process.env.EAR_CLAUDE || which(WIN ? ['claude.cmd', 'claude.exe', 'claude'] : ['claude']);
+  found.agy = process.env.EAR_AGY || which(WIN ? ['agy.exe', 'agy.cmd', 'agy'] : ['agy']);
 }
 detect();
 
@@ -107,8 +109,84 @@ function tmpdir(tag) {
 }
 function cleanup(d) { setTimeout(function () { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* bo qua */ } }, 20000); }
 
-// ---- Tao anh bang Codex (ChatGPT)
+// ---- Tao anh: chon bo may
 function genImage(j, onKill) {
+  if (j.engine === 'agy') return genImageAgy(j, onKill);
+  return genImageCodex(j, onKill);
+}
+var IMG_RE = /\.(png|jpe?g|webp)$/i;
+function mimeOf(f) { return /\.jpe?g$/i.test(f) ? 'image/jpeg' : /\.webp$/i.test(f) ? 'image/webp' : 'image/png'; }
+// tim anh moi nhat (sau moc thoi gian) trong cay thu muc
+function newestImage(root, since, skip, depth) {
+  var best = null, bt = 0;
+  (function walk(d, lv) {
+    if (lv > (depth || 6)) return;
+    var ls = []; try { ls = fs.readdirSync(d); } catch (e) { return; }
+    ls.forEach(function (n) {
+      var f = path.join(d, n), st; try { st = fs.statSync(f); } catch (e) { return; }
+      if (st.isDirectory()) { if (n !== 'node_modules' && n !== '.git') walk(f, lv + 1); }
+      else if (IMG_RE.test(n) && st.size > 0 && st.mtimeMs >= since - 2000 && st.mtimeMs > bt && !(skip && skip(f))) { best = f; bt = st.mtimeMs; }
+    });
+  })(root, 0);
+  return best;
+}
+
+// ---- Tao anh bang Antigravity CLI (agy, goi Google AI)
+function genImageAgy(j, onKill) {
+  if (!found.agy) { detect(); }
+  if (!found.agy) return Promise.reject(new Error('Chưa cài Antigravity CLI. Mở PowerShell chạy: irm https://antigravity.google/cli/install.ps1 | iex, rồi chạy agy một lần để đăng nhập Google.'));
+  var dir = tmpdir('agy'), imgs = writeImages(dir, j.images), out = path.join(dir, 'render.png');
+  var names = imgs.map(function (f) { return path.basename(f); });
+  var text = [
+    'You are running inside a design tool, in a temporary folder. Work only inside this folder.',
+    names.length ? 'Input images in this folder, in order: ' + names.join(', ') + ' (image 1 = ' + names[0] + ' = base image). Look at them before generating.' : '',
+    'Use your built-in image generation / image editing capability (Nano Banana) to create the image described in the BRIEF below' + (names.length ? ', using ' + names[0] + ' as the base image and keeping its composition.' : '.'),
+    'Do not write code, do not build an app, do not plan, do not ask questions. Generate the image immediately.',
+    j.aspect ? 'Required aspect ratio of the output image: ' + j.aspect + '.' : '',
+    'Save the FINAL image as a PNG file named render.png in this folder (full path: ' + out.replace(/\\/g, '/') + '). If the image tool saves it elsewhere, copy that file to render.png byte-for-byte without resizing or re-encoding. Do not modify any other file. When finished reply only with DONE.',
+    '', 'BRIEF:', j.prompt].filter(function (x) { return x !== ''; }).join('\n');
+  var pf = path.join(dir, 'prompt.txt'), lf = path.join(dir, 'agy.log');
+  fs.writeFileSync(pf, text, 'utf8');
+  var cmd = q(found.agy) + ' -p ' + q('Read the file prompt.txt in the current folder and follow its instructions exactly.') +
+    ' --output-format text --dangerously-skip-permissions --print-timeout 7m';
+  var last = 0, stable = 0, started = Date.now();
+  var p = runProc(cmd, dir, null, lf, IMG_TIMEOUT, function () {
+    var sz = 0; try { sz = fs.statSync(out).size; } catch (e) { /* chua co */ }
+    if (sz > 0 && sz === last) stable++; else stable = 0;
+    last = sz;
+    return stable >= 3;
+  });
+  onKill(p.kill);
+  return p.done.then(function (r) {
+    if (r.timeout) throw new Error('Antigravity chạy quá 7 phút, đã dừng.');
+    var file = null, lg = readLog(lf);
+    try { if (fs.statSync(out).size > 0) file = out; } catch (e) { /* khong co */ }
+    // anh moi khac trong thu muc tam
+    if (!file) file = newestImage(dir, started, function (f) { return names.indexOf(path.basename(f)) >= 0; }, 3);
+    // duong dan anh in ra trong log
+    if (!file) {
+      var m = lg.match(/[A-Za-z]:[\\\/][^\s"'<>|*?]+?\.(?:png|jpe?g|webp)|\/[^\s"'<>|*?]+?\.(?:png|jpe?g|webp)/gi) || [];
+      for (var i = m.length - 1; i >= 0 && !file; i--) { try { if (fs.statSync(m[i]).mtimeMs >= started - 2000) file = m[i]; } catch (e) { /* khong ton tai */ } }
+    }
+    // thu muc du lieu cua Antigravity
+    if (!file) {
+      var roots = [path.join(os.homedir(), '.gemini'), path.join(os.homedir(), '.antigravity')];
+      for (var k = 0; k < roots.length && !file; k++) file = newestImage(roots[k], started, null, 7);
+    }
+    if (!file) {
+      var tail = lg.replace(/\s+/g, ' ').slice(-300);
+      if (/authentication required|not authenticated|login/i.test(lg)) throw new Error('Antigravity chưa đăng nhập. Mở cmd chạy agy, chọn Google OAuth để đăng nhập, rồi thử lại.');
+      if (/quota|rate limit|RESOURCE_EXHAUSTED|baseline/i.test(lg)) throw new Error('Antigravity báo hết hạn mức của gói Google. Log: ' + tail);
+      throw new Error('Antigravity chạy xong nhưng không tạo ra ảnh (có thể gói hiện tại không cho tạo ảnh trong CLI). Log: ' + tail);
+    }
+    var buf = fs.readFileSync(file);
+    cleanup(dir);
+    return { mime: mimeOf(file), data: buf.toString('base64'), engine: 'agy' };
+  });
+}
+
+// ---- Tao anh bang Codex (ChatGPT)
+function genImageCodex(j, onKill) {
   if (!found.codex) { detect(); }
   if (!found.codex) return Promise.reject(new Error('Chưa cài Codex CLI. Chạy: npm install -g @openai/codex rồi codex login (đăng nhập bằng gói ChatGPT).'));
   var dir = tmpdir('img'), imgs = writeImages(dir, j.images), out = path.join(dir, 'render.png');
@@ -166,10 +244,12 @@ function genImage(j, onKill) {
 function extractTail(raw) { var i = raw.lastIndexOf('\ncodex\n'); return i >= 0 ? raw.slice(i + 7) : raw; }
 function genText(j, onKill) {
   var engine = j.engine || 'auto';
-  var useCodex = (engine === 'codex' || engine === 'auto') && found.codex;
-  var useClaude = !useCodex && found.claude;
-  if (!useCodex && !useClaude) { detect(); useCodex = !!found.codex && engine !== 'claude'; useClaude = !useCodex && !!found.claude; }
-  if (!useCodex && !useClaude) return Promise.reject(new Error('Chưa cài Codex CLI hoặc Claude CLI.'));
+  detect();
+  var pick = null;
+  if (engine === 'codex' || engine === 'claude' || engine === 'agy') pick = found[engine] ? engine : null;
+  if (!pick) pick = ['codex', 'claude', 'agy'].filter(function (e) { return found[e]; })[0] || null;
+  if (!pick) return Promise.reject(new Error('Chưa cài Codex CLI, Claude CLI hoặc Antigravity CLI.'));
+  var useCodex = pick === 'codex', useAgy = pick === 'agy';
   var dir = tmpdir('txt'), imgs = writeImages(dir, j.images);
   var pf = path.join(dir, 'p.txt'), lf = path.join(dir, 'out.txt');
   var text = j.prompt + (j.json ? '\nQUAN TRỌNG: không dùng skill nào, không chạy lệnh, không ghi file. Trả lời NGAY bằng đúng một đối tượng JSON, không thêm chữ nào khác.' : '');
@@ -178,13 +258,19 @@ function genText(j, onKill) {
     var args = ['exec', '--skip-git-repo-check', '-s', 'read-only', '-C', q(dir), '-c', 'model_reasoning_effort=low'];
     imgs.forEach(function (f) { args.push('-i', q(f)); });
     cmd = q(found.codex) + ' ' + args.join(' ');
+  } else if (useAgy) {
+    if (imgs.length) text += '\nCác ảnh cần xem (trong thư mục hiện tại): ' + imgs.map(function (f) { return path.basename(f); }).join(', ');
+    text += '\nChỉ đọc file, không sửa hay tạo file nào.';
+    cmd = q(found.agy) + ' -p ' + q('Read the file p.txt in the current folder and answer it exactly as instructed. Do not modify any file.') +
+      ' --output-format text --dangerously-skip-permissions --print-timeout 3m';
+    pf = path.join(dir, 'p.txt');
   } else {
     if (imgs.length) text += '\nCác ảnh cần xem (dùng công cụ Read): ' + imgs.map(function (f) { return path.basename(f); }).join(', ');
     cmd = q(found.claude) + ' -p --output-format text --allowedTools Read --max-turns 8 --model ' + (/^[a-z0-9.\-]+$/i.test(j.claudeModel || '') ? j.claudeModel : 'sonnet');
   }
   fs.writeFileSync(pf, text, 'utf8');
   var fin = 0;
-  var p = runProc(cmd, dir, pf, lf, TXT_TIMEOUT, useCodex ? function () { if (logFinished(lf)) { fin++; return fin >= 3; } return false; } : null);
+  var p = runProc(cmd, dir, useAgy ? null : pf, lf, TXT_TIMEOUT, useCodex ? function () { if (logFinished(lf)) { fin++; return fin >= 3; } return false; } : null);
   onKill(p.kill);
   return p.done.then(function (r) {
     if (r.timeout) throw new Error('Quá 3 phút, đã dừng.');
@@ -192,7 +278,7 @@ function genText(j, onKill) {
     var out = useCodex ? extractTail(raw) : raw;
     cleanup(dir);
     if (!out.trim()) throw new Error('AI không trả kết quả.');
-    return { text: out, engine: useCodex ? 'codex' : 'claude' };
+    return { text: out, engine: pick };
   });
 }
 
@@ -202,7 +288,7 @@ var server = http.createServer(function (req, res) {
   if (!okOrigin) { send(res, 403, { error: 'Nguồn không được phép.' }); return; }
   if (req.url === '/ping') {
     detect();
-    return send(res, 200, { ok: true, name: 'ecohome-bridge', version: '1.0.0', codex: !!found.codex, claude: !!found.claude });
+    return send(res, 200, { ok: true, name: 'ecohome-bridge', version: '1.1.0', codex: !!found.codex, claude: !!found.claude, agy: !!found.agy });
   }
   if (req.method === 'POST' && (req.url === '/image' || req.url === '/text')) {
     var killer = null, gone = false;
@@ -222,5 +308,6 @@ server.listen(PORT, '127.0.0.1', function () {
   console.log('Ecohome AI Render - cầu nối đang chạy tại http://127.0.0.1:' + PORT);
   console.log('Codex CLI : ' + (found.codex || 'CHƯA CÓ (npm install -g @openai/codex ; codex login)'));
   console.log('Claude CLI: ' + (found.claude || 'chưa có (không bắt buộc)'));
+  console.log('Antigravity CLI (agy): ' + (found.agy || 'chưa có (không bắt buộc)'));
   console.log('Giữ cửa sổ này mở khi dùng web app. Đóng cửa sổ để tắt.');
 });

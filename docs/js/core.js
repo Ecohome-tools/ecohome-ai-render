@@ -134,15 +134,18 @@
     return {
       url: (EAR.store.get('bridge', 'http://127.0.0.1:7788') || '').trim().replace(/\/+$/, ''),
       effort: EAR.store.get('effort', 'medium'),
-      textEngine: EAR.store.get('textengine', 'auto')
+      textEngine: EAR.store.get('textengine', 'auto'),
+      imgEngine: EAR.store.get('imgengine', 'codex')
     };
   };
-  EAR.bridge = { ok: false, codex: false, claude: false };
+  EAR.bridge = { ok: false, codex: false, claude: false, agy: false };
+  EAR.ENGINES = { codex: 'Codex (ChatGPT)', agy: 'Antigravity (Gemini)', claude: 'Claude' };
+  EAR.imgReady = function () { return !!EAR.bridge[EAR.cfg().imgEngine]; };
   EAR.ping = function () {
     return fetch(EAR.cfg().url + '/ping', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      EAR.bridge = { ok: !!j.ok, codex: !!j.codex, claude: !!j.claude };
+      EAR.bridge = { ok: !!j.ok, codex: !!j.codex, claude: !!j.claude, agy: !!j.agy };
       return EAR.bridge;
-    }).catch(function () { EAR.bridge = { ok: false, codex: false, claude: false }; return EAR.bridge; });
+    }).catch(function () { EAR.bridge = { ok: false, codex: false, claude: false, agy: false }; return EAR.bridge; });
   };
   function bpost(path, body, signal) {
     return fetch(EAR.cfg().url + path, { method: 'POST', signal: signal, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
@@ -166,10 +169,10 @@
     for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
     return new Blob([arr], { type: d.mime || 'image/png' });
   }
-  // Tao anh bang Codex (goi ChatGPT): tra ve Blob
+  // Tao anh bang Codex (goi ChatGPT) hoac Antigravity (goi Google AI): tra ve Blob
   EAR.genImage = function (o) {
     return parts(o.images).then(function (ims) {
-      return bpost('/image', { prompt: o.prompt, images: ims, aspect: o.aspect || null, effort: EAR.cfg().effort }, o.signal);
+      return bpost('/image', { prompt: o.prompt, images: ims, aspect: o.aspect || null, effort: EAR.cfg().effort, engine: EAR.cfg().imgEngine }, o.signal);
     }).then(b64Blob);
   };
   // Van ban (co the kem anh), json=true -> parse JSON
