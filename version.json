@@ -1,6 +1,14 @@
 {
-  "version": "2.15.0",
-  "notes": "Lưu ảnh nhớ thư mục + lưu tất cả ảnh một lần; \"Hậu kỳ tiếp ảnh này\" ngay tại tab đang đứng; Bảng chốt (AI tổng hợp các phân tích thành prompt ẩn bắt buộc); tab mới Ảnh thành phần (lightmap, material/object ID, clay, depth, normal, line, lớp nền, lớp đồ, tách vật thể).",
+  "version": "2.16.0",
+  "notes": "Có bản mới: tự kiểm tra khi mở plugin, hiện hộp thông báo kèm danh sách điểm mới và nút \"Cập nhật ngay\".; Tab mới \"Ghép ảnh\": chọn nhiều ảnh, mật độ chữ, kiểu nội dung chữ, phong cách ghép; AI tự remix ra 1-3 phương án.; Bảng chốt: AI gom các phân tích (mô tả, vật liệu, ảnh tham khảo, nhiều góc...) thành bảng gọn, tự gắn vào mọi prompt tạo ảnh.; Tab mới \"Ảnh thành phần\": lightmap, Material ID, Object ID, clay, depth, normal, nét, lớp nền, lớp đồ, tách vật thể.; Lưu ảnh nhớ thư mục lần trước; thêm \"Lưu tất cả ảnh\" một lần.; Menu ảnh kết quả có \"Hậu kỳ tiếp ảnh này\" ngay tại tab đang đứng.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "e72ac930e853bde6aa756e4d4cad9aaffd148ccc893ecddc723e1c5d7353a4dc"
+  "sha256": "037da9a3fd2b40c8f7978b429d8f82ff670649d52dea186b98e713804da5a598",
+  "changes": [
+    "Có bản mới: tự kiểm tra khi mở plugin, hiện hộp thông báo kèm danh sách điểm mới và nút \"Cập nhật ngay\".",
+    "Tab mới \"Ghép ảnh\": chọn nhiều ảnh, mật độ chữ, kiểu nội dung chữ, phong cách ghép; AI tự remix ra 1-3 phương án.",
+    "Bảng chốt: AI gom các phân tích (mô tả, vật liệu, ảnh tham khảo, nhiều góc...) thành bảng gọn, tự gắn vào mọi prompt tạo ảnh.",
+    "Tab mới \"Ảnh thành phần\": lightmap, Material ID, Object ID, clay, depth, normal, nét, lớp nền, lớp đồ, tách vật thể.",
+    "Lưu ảnh nhớ thư mục lần trước; thêm \"Lưu tất cả ảnh\" một lần.",
+    "Menu ảnh kết quả có \"Hậu kỳ tiếp ảnh này\" ngay tại tab đang đứng."
+  ]
 }
