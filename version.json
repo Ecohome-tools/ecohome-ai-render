@@ -1,6 +1,6 @@
 {
-  "version": "2.14.0",
-  "notes": "Thêm lựa chọn \"AI phân tích ảnh\" trong Cài đặt AI: Codex, Claude hoặc Antigravity (Gemini, gói Google AI). Dùng cho AI mô tả, nhiều góc, góc phát triển, đặt tên vùng, moodboard.",
+  "version": "2.15.0",
+  "notes": "Lưu ảnh nhớ thư mục + lưu tất cả ảnh một lần; \"Hậu kỳ tiếp ảnh này\" ngay tại tab đang đứng; Bảng chốt (AI tổng hợp các phân tích thành prompt ẩn bắt buộc); tab mới Ảnh thành phần (lightmap, material/object ID, clay, depth, normal, line, lớp nền, lớp đồ, tách vật thể).",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "d344a78940c227ec8390d4bd503bf8ebecab56417c8fccf815d1453b0397dfc2"
+  "sha256": "e72ac930e853bde6aa756e4d4cad9aaffd148ccc893ecddc723e1c5d7353a4dc"
 }
