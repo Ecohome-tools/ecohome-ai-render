@@ -1,16 +1,16 @@
 {
-  "version": "2.16.1",
-  "notes": "Sửa bộ cập nhật: không còn đọc phải bản cũ khi mạng chặn GitHub (thử GitHub API trước jsDelivr). | Cài xong mà chưa khởi động lại SketchUp thì báo rõ, không mời cài lại. | Có bản mới: tự kiểm tra khi mở plugin, hiện hộp thông báo kèm danh sách điểm mới và nút \"Cập nhật ngay\". | Tab mới \"Ghép ảnh\": chọn nhiều ảnh, mật độ chữ, kiểu nội dung chữ, phong cách ghép; AI tự remix ra 1-3 phương án. | Bảng chốt: AI gom các phân tích (mô tả, vật liệu, ảnh tham khảo, nhiều góc...) thành bảng gọn, tự gắn vào mọi prompt tạo ảnh. | Tab mới \"Ảnh thành phần\": lightmap, Material ID, Object ID, clay, depth, normal, nét, lớp nền, lớp đồ, tách vật thể. | Lưu ảnh nhớ thư mục lần trước; thêm \"Lưu tất cả ảnh\" một lần. | Menu ảnh kết quả có \"Hậu kỳ tiếp ảnh này\" ngay tại tab đang đứng.",
+  "version": "2.17.0",
+  "notes": "Tab mới \"Đồng bộ phòng\": gom nhiều góc của cùng một phòng, AI đọc và lập bảng các mục (vật liệu, ánh sáng, ngoại cảnh, thời tiết...), bạn điền thay thế hoặc chọn ảnh mẫu, rồi sửa đồng bộ tất cả các góc. | Sửa lỗi Ghép ảnh: chọn nhiều ảnh cùng lúc từ lịch sử có thể bị trùng thành một ảnh. | Sửa bộ cập nhật: không còn đọc phải bản cũ khi mạng chặn GitHub (thử GitHub API trước jsDelivr). | Cài xong mà chưa khởi động lại SketchUp thì báo rõ, không mời cài lại. | Có bản mới: tự kiểm tra khi mở plugin, hiện hộp thông báo kèm danh sách điểm mới và nút \"Cập nhật ngay\". | Tab mới \"Ghép ảnh\": chọn nhiều ảnh, mật độ chữ, kiểu nội dung chữ, phong cách ghép; AI tự remix ra 1-3 phương án. | Bảng chốt: AI gom các phân tích (mô tả, vật liệu, ảnh tham khảo, nhiều góc...) thành bảng gọn, tự gắn vào mọi prompt tạo ảnh. | Tab mới \"Ảnh thành phần\": lightmap, Material ID, Object ID, clay, depth, normal, nét, lớp nền, lớp đồ, tách vật thể.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "d59c008a98d83385f34f6a54d6e1ad75f3dbfa91a3cabfc1ab8650a0e7cdfb51",
+  "sha256": "2bef92fa11a3496fa2a84cf60a4d8ccfd31c24ad475b4d1472a49388a1165f8d",
   "changes": [
+    "Tab mới \"Đồng bộ phòng\": gom nhiều góc của cùng một phòng, AI đọc và lập bảng các mục (vật liệu, ánh sáng, ngoại cảnh, thời tiết...), bạn điền thay thế hoặc chọn ảnh mẫu, rồi sửa đồng bộ tất cả các góc.",
+    "Sửa lỗi Ghép ảnh: chọn nhiều ảnh cùng lúc từ lịch sử có thể bị trùng thành một ảnh.",
     "Sửa bộ cập nhật: không còn đọc phải bản cũ khi mạng chặn GitHub (thử GitHub API trước jsDelivr).",
     "Cài xong mà chưa khởi động lại SketchUp thì báo rõ, không mời cài lại.",
     "Có bản mới: tự kiểm tra khi mở plugin, hiện hộp thông báo kèm danh sách điểm mới và nút \"Cập nhật ngay\".",
     "Tab mới \"Ghép ảnh\": chọn nhiều ảnh, mật độ chữ, kiểu nội dung chữ, phong cách ghép; AI tự remix ra 1-3 phương án.",
     "Bảng chốt: AI gom các phân tích (mô tả, vật liệu, ảnh tham khảo, nhiều góc...) thành bảng gọn, tự gắn vào mọi prompt tạo ảnh.",
-    "Tab mới \"Ảnh thành phần\": lightmap, Material ID, Object ID, clay, depth, normal, nét, lớp nền, lớp đồ, tách vật thể.",
-    "Lưu ảnh nhớ thư mục lần trước; thêm \"Lưu tất cả ảnh\" một lần.",
-    "Menu ảnh kết quả có \"Hậu kỳ tiếp ảnh này\" ngay tại tab đang đứng."
+    "Tab mới \"Ảnh thành phần\": lightmap, Material ID, Object ID, clay, depth, normal, nét, lớp nền, lớp đồ, tách vật thể."
   ]
 }
