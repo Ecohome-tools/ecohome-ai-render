@@ -1,13 +1,12 @@
 {
-  "version": "2.20.0",
-  "notes": "Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ. | Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch). | Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng. | Nút \"Toàn màn hình\" (thanh trên cùng): giao diện ngang như web app, menu chức năng bên trái, bảng điều khiển ở giữa, kết quả và lịch sử khổ lớn bên phải. Tab Hậu kỳ, Nội thất, Đồng bộ phòng có khung giữa rộng hơn. | Đồng bộ phòng: thêm \"Đổi style ảnh theo ảnh tham chiếu\": chỉ lấy tone màu và cách làm ánh sáng, không lấy vật liệu hay đồ đạc; khi bật thì khoá các mục Ánh sáng, Thời tiết / thời điểm.",
+  "version": "2.21.0",
+  "notes": "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn. | Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ. | Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch). | Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "525771008091c011ca82798ff638ec46ed2d4cccfe69cbeb15246b86565157b2",
+  "sha256": "003334e21ccd0bdeb7c09747755feff0eeb00bd8c17ec9caaa825fb8d55bba93",
   "changes": [
+    "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn.",
     "Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ.",
     "Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch).",
-    "Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng.",
-    "Nút \"Toàn màn hình\" (thanh trên cùng): giao diện ngang như web app, menu chức năng bên trái, bảng điều khiển ở giữa, kết quả và lịch sử khổ lớn bên phải. Tab Hậu kỳ, Nội thất, Đồng bộ phòng có khung giữa rộng hơn.",
-    "Đồng bộ phòng: thêm \"Đổi style ảnh theo ảnh tham chiếu\": chỉ lấy tone màu và cách làm ánh sáng, không lấy vật liệu hay đồ đạc; khi bật thì khoá các mục Ánh sáng, Thời tiết / thời điểm."
+    "Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng."
   ]
 }
