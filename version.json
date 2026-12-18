@@ -1,14 +1,13 @@
 {
-  "version": "2.18.0",
-  "notes": "Nút \"Toàn màn hình\" (thanh trên cùng): giao diện ngang như web app, menu chức năng bên trái, bảng điều khiển ở giữa, kết quả và lịch sử khổ lớn bên phải. Tab Hậu kỳ, Nội thất, Đồng bộ phòng có khung giữa rộng hơn. | Đồng bộ phòng: thêm \"Đổi style ảnh theo ảnh tham chiếu\": chỉ lấy tone màu và cách làm ánh sáng, không lấy vật liệu hay đồ đạc; khi bật thì khoá các mục Ánh sáng, Thời tiết / thời điểm. | Tab mới \"Đồng bộ phòng\": gom nhiều góc của cùng một phòng, AI đọc và lập bảng các mục (vật liệu, ánh sáng, ngoại cảnh, thời tiết...), bạn điền thay thế hoặc chọn ảnh mẫu, rồi sửa đồng bộ tất cả các góc. | Sửa lỗi Ghép ảnh: chọn nhiều ảnh cùng lúc từ lịch sử có thể bị trùng thành một ảnh. | Sửa bộ cập nhật: không còn đọc phải bản cũ khi mạng chặn GitHub (thử GitHub API trước jsDelivr). | Cài xong mà chưa khởi động lại SketchUp thì báo rõ, không mời cài lại.",
+  "version": "2.19.0",
+  "notes": "Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng. | Nút \"Toàn màn hình\" (thanh trên cùng): giao diện ngang như web app, menu chức năng bên trái, bảng điều khiển ở giữa, kết quả và lịch sử khổ lớn bên phải. Tab Hậu kỳ, Nội thất, Đồng bộ phòng có khung giữa rộng hơn. | Đồng bộ phòng: thêm \"Đổi style ảnh theo ảnh tham chiếu\": chỉ lấy tone màu và cách làm ánh sáng, không lấy vật liệu hay đồ đạc; khi bật thì khoá các mục Ánh sáng, Thời tiết / thời điểm. | Tab mới \"Đồng bộ phòng\": gom nhiều góc của cùng một phòng, AI đọc và lập bảng các mục (vật liệu, ánh sáng, ngoại cảnh, thời tiết...), bạn điền thay thế hoặc chọn ảnh mẫu, rồi sửa đồng bộ tất cả các góc. | Sửa lỗi Ghép ảnh: chọn nhiều ảnh cùng lúc từ lịch sử có thể bị trùng thành một ảnh.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "9e54639d0fee585672245832607081732616a2de4222bb4bfdfabe58c855a325",
+  "sha256": "be95f2e0f2b2e853e19bb82629a80f2f6130bfc31a78098c7c34d09349f4ccbb",
   "changes": [
+    "Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng.",
     "Nút \"Toàn màn hình\" (thanh trên cùng): giao diện ngang như web app, menu chức năng bên trái, bảng điều khiển ở giữa, kết quả và lịch sử khổ lớn bên phải. Tab Hậu kỳ, Nội thất, Đồng bộ phòng có khung giữa rộng hơn.",
     "Đồng bộ phòng: thêm \"Đổi style ảnh theo ảnh tham chiếu\": chỉ lấy tone màu và cách làm ánh sáng, không lấy vật liệu hay đồ đạc; khi bật thì khoá các mục Ánh sáng, Thời tiết / thời điểm.",
     "Tab mới \"Đồng bộ phòng\": gom nhiều góc của cùng một phòng, AI đọc và lập bảng các mục (vật liệu, ánh sáng, ngoại cảnh, thời tiết...), bạn điền thay thế hoặc chọn ảnh mẫu, rồi sửa đồng bộ tất cả các góc.",
-    "Sửa lỗi Ghép ảnh: chọn nhiều ảnh cùng lúc từ lịch sử có thể bị trùng thành một ảnh.",
-    "Sửa bộ cập nhật: không còn đọc phải bản cũ khi mạng chặn GitHub (thử GitHub API trước jsDelivr).",
-    "Cài xong mà chưa khởi động lại SketchUp thì báo rõ, không mời cài lại."
+    "Sửa lỗi Ghép ảnh: chọn nhiều ảnh cùng lúc từ lịch sử có thể bị trùng thành một ảnh."
   ]
 }
