@@ -1,12 +1,12 @@
 {
-  "version": "2.22.0",
-  "notes": "Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được). | Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn. | Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ. | Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch).",
+  "version": "2.22.1",
+  "notes": "Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân. | Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được). | Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn. | Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "76edd94f3ef12e87be069ce49fe0e0c5a35826c82097736d95486f0a9a3df12a",
+  "sha256": "0be28f48f1c4a8b80ff33c59d5bd03fb533dbcf83a5d87aa97903311bedeb0e6",
   "changes": [
+    "Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân.",
     "Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được).",
     "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn.",
-    "Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ.",
-    "Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch)."
+    "Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ."
   ]
 }
