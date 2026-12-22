@@ -1,12 +1,12 @@
 {
-  "version": "2.21.0",
-  "notes": "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn. | Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ. | Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch). | Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng.",
+  "version": "2.22.0",
+  "notes": "Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được). | Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn. | Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ. | Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch).",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "003334e21ccd0bdeb7c09747755feff0eeb00bd8c17ec9caaa825fb8d55bba93",
+  "sha256": "76edd94f3ef12e87be069ce49fe0e0c5a35826c82097736d95486f0a9a3df12a",
   "changes": [
+    "Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được).",
     "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn.",
     "Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ.",
-    "Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch).",
-    "Tab mới \"Ghép hiện trạng\" (nhóm Tạo ảnh): xuất model nền trong suốt, đặt lên ảnh hiện trạng (di chuyển, phóng, xoay, bẻ 4 góc), ghim tối đa 4 cặp điểm P1-P4, mũi tên mặt tiền, tô vật cản; AI giữ nguyên model và dựng lại hiện trạng cho khớp góc nhìn, điểm tụ, ánh sáng."
+    "Watermark trong Cài đặt: tải logo, tự tách nền, chỉnh độ đậm, 9 vị trí, cỡ logo theo % chiều rộng ảnh; tự đóng dấu khi Lưu ảnh / Lưu tất cả (ảnh lịch sử giữ sạch)."
   ]
 }
