@@ -1,10 +1,12 @@
 {
-  "version": "2.26.0",
-  "notes": "Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng. AI phân tích ảnh nhanh hơn: nhận kết quả ngay khi AI trả lời, gửi ảnh nhỏ gọn hơn; moodboard có đồng hồ đếm giây và nút Dừng.",
+  "version": "2.26.1",
+  "notes": "Chọn model Codex trong Cài đặt AI (mặc định GPT-6.2 Sol, ít tốn hạn mức hơn Astra) và theo dõi hạn mức Codex còn lại ngay trên nút Render. | Gửi hơn 5 ảnh cho Codex: ảnh từ thứ 5 được gộp thành một bảng đánh số, không còn bị bỏ bớt ảnh tham chiếu. | Hết hạn mức thì báo rõ mấy giờ dùng lại được. | Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "96c70dfdff66aae17191d25f2db84525902a70d4d13747f544be922e643a4d2d",
+  "sha256": "249643d77880a6b6f81662811fe918589cc1e8797e311be2e3b78039c9d75c2b",
   "changes": [
-    "Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng.",
-    "AI phân tích ảnh nhanh hơn: nhận kết quả ngay khi AI trả lời, gửi ảnh nhỏ gọn hơn; moodboard có đồng hồ đếm giây và nút Dừng."
+    "Chọn model Codex trong Cài đặt AI (mặc định GPT-6.2 Sol, ít tốn hạn mức hơn Astra) và theo dõi hạn mức Codex còn lại ngay trên nút Render.",
+    "Gửi hơn 5 ảnh cho Codex: ảnh từ thứ 5 được gộp thành một bảng đánh số, không còn bị bỏ bớt ảnh tham chiếu.",
+    "Hết hạn mức thì báo rõ mấy giờ dùng lại được.",
+    "Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng."
   ]
 }
