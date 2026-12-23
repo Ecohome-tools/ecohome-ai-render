@@ -1,13 +1,10 @@
 {
-  "version": "2.25.0",
-  "notes": "Moodboard dùng chung cho Render, Nhiều góc, Ý tưởng ngoại thất / nội thất, Ảnh thật: tải tối đa 6 ảnh, AI phân tích, chọn Chỉ ánh sáng / Chỉ vật liệu / Ánh sáng + vật liệu + chất ảnh; ưu tiên hơn màu và ánh sáng của viewport, sketch. | Tự thêm đồ nội thất rời (sofa, bàn trà, bàn ghế ăn...) khi model / sketch chỉ có khối và đồ liền tường: AI chọn theo phong cách, lấy nguyên mẫu trong moodboard, hoặc theo ảnh từng món. | Mọi tab tạo ảnh luôn kèm yêu cầu ẩn ưu tiên cao nhất: ảnh như chụp thật, mô tả chính xác từng loại vật liệu; ảnh tham chiếu ánh sáng / style không làm giảm độ thật. | Watermark: thêm \"Chuyển logo về một màu\", chọn màu có sẵn (xám, trắng, đen...), trên bảng màu hoặc nhập mã màu; kết hợp với độ đậm. | Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân.",
+  "version": "2.26.0",
+  "notes": "Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng. AI phân tích ảnh nhanh hơn: nhận kết quả ngay khi AI trả lời, gửi ảnh nhỏ gọn hơn; moodboard có đồng hồ đếm giây và nút Dừng.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "9708ff23179c724b4b1f9c4904356de5a6b04e17c5455adec4b1966b0b1cf245",
+  "sha256": "96c70dfdff66aae17191d25f2db84525902a70d4d13747f544be922e643a4d2d",
   "changes": [
-    "Moodboard dùng chung cho Render, Nhiều góc, Ý tưởng ngoại thất / nội thất, Ảnh thật: tải tối đa 6 ảnh, AI phân tích, chọn Chỉ ánh sáng / Chỉ vật liệu / Ánh sáng + vật liệu + chất ảnh; ưu tiên hơn màu và ánh sáng của viewport, sketch.",
-    "Tự thêm đồ nội thất rời (sofa, bàn trà, bàn ghế ăn...) khi model / sketch chỉ có khối và đồ liền tường: AI chọn theo phong cách, lấy nguyên mẫu trong moodboard, hoặc theo ảnh từng món.",
-    "Mọi tab tạo ảnh luôn kèm yêu cầu ẩn ưu tiên cao nhất: ảnh như chụp thật, mô tả chính xác từng loại vật liệu; ảnh tham chiếu ánh sáng / style không làm giảm độ thật.",
-    "Watermark: thêm \"Chuyển logo về một màu\", chọn màu có sẵn (xám, trắng, đen...), trên bảng màu hoặc nhập mã màu; kết hợp với độ đậm.",
-    "Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân."
+    "Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng.",
+    "AI phân tích ảnh nhanh hơn: nhận kết quả ngay khi AI trả lời, gửi ảnh nhỏ gọn hơn; moodboard có đồng hồ đếm giây và nút Dừng."
   ]
 }
