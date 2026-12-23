@@ -1,12 +1,13 @@
 {
-  "version": "2.22.1",
-  "notes": "Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân. | Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được). | Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn. | Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ.",
+  "version": "2.24.0",
+  "notes": "Mọi tab tạo ảnh luôn kèm yêu cầu ẩn ưu tiên cao nhất: ảnh như chụp thật, mô tả chính xác từng loại vật liệu; ảnh tham chiếu ánh sáng / style không làm giảm độ thật. | Watermark: thêm \"Chuyển logo về một màu\", chọn màu có sẵn (xám, trắng, đen...), trên bảng màu hoặc nhập mã màu; kết hợp với độ đậm. | Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân. | Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được). | Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "0be28f48f1c4a8b80ff33c59d5bd03fb533dbcf83a5d87aa97903311bedeb0e6",
+  "sha256": "32e37d964f7d7f63d29b943e3a25a575a08871ca6899518bf47d603b0ce48931",
   "changes": [
+    "Mọi tab tạo ảnh luôn kèm yêu cầu ẩn ưu tiên cao nhất: ảnh như chụp thật, mô tả chính xác từng loại vật liệu; ảnh tham chiếu ánh sáng / style không làm giảm độ thật.",
+    "Watermark: thêm \"Chuyển logo về một màu\", chọn màu có sẵn (xám, trắng, đen...), trên bảng màu hoặc nhập mã màu; kết hợp với độ đậm.",
     "Sửa lỗi watermark không đóng được logo khi lưu ảnh trên Windows; nếu đóng dấu lỗi thì plugin báo rõ nguyên nhân.",
     "Góc phát triển: thêm được nhiều ảnh chốt (tối đa 6, từ máy, lịch sử hoặc ảnh chuẩn đã chốt) để AI hiểu đủ không gian; luật ẩn giữ nguyên bố cục, đồ nội thất, chi tiết nhỏ và vật liệu, chỉ đổi góc máy, ánh sáng, chi tiết vật liệu và thêm decor nhỏ (bật/tắt được).",
-    "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn.",
-    "Lịch sử chứa được nhiều ảnh hơn (mặc định 1000, chỉnh trong Cài đặt, có \"Không giới hạn\"); danh sách hiện dần, bấm \"Xem thêm\" để xem ảnh cũ."
+    "Tab Nhiều góc: thêm ảnh từ máy tính (chọn nhiều file một lần, kéo thả) hoặc từ lịch sử, dùng chung với scene và viewport; chọn được ảnh tải lên làm ảnh chuẩn."
   ]
 }
