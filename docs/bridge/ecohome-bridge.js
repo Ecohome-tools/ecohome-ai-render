@@ -14,6 +14,7 @@ var cp = require('child_process');
 var PORT = parseInt(process.env.EAR_PORT || '7788', 10);
 var WIN = process.platform === 'win32';
 var IMG_TIMEOUT = 7 * 60 * 1000, TXT_TIMEOUT = 3 * 60 * 1000;
+var VERSION = '1.2.0';
 var WORK = path.join(os.tmpdir(), 'ecohome_bridge');
 var ALLOW = /^https:\/\/([a-z0-9-]+\.)?(github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 var extraOrigin = process.env.EAR_ORIGIN || '';
@@ -97,7 +98,7 @@ function logFinished(f) {
 }
 function writeImages(dir, images) {
   return (images || []).map(function (b64, i) {
-    var f = path.join(dir, 'in' + (i + 1) + '.jpg');
+    var f = path.join(dir, 'in' + (i + 1) + (/^iVBOR/.test(b64) ? '.png' : '.jpg')); // PNG giu nen trong suot
     fs.writeFileSync(f, Buffer.from(b64, 'base64'));
     return f;
   });
@@ -108,6 +109,56 @@ function tmpdir(tag) {
   return d;
 }
 function cleanup(d) { setTimeout(function () { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* bo qua */ } }, 20000); }
+
+// ---- Codex: model va han muc (doc nhat ky phien cua Codex tren may, khong gui di dau)
+function modelArgs(m) { m = String(m || '').trim(); return m && m !== 'auto' && /^[A-Za-z0-9][A-Za-z0-9._\-]{0,60}$/.test(m) ? ['-m', m] : []; }
+function codexHome() { return process.env.CODEX_HOME || path.join(os.homedir(), '.codex'); }
+function tailOf(f, n) {
+  var fd = fs.openSync(f, 'r');
+  try { var sz = fs.fstatSync(fd).size, len = Math.min(sz, n), b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, sz - len); return b.toString('utf8'); } finally { fs.closeSync(fd); }
+}
+function two(n) { return (n < 10 ? '0' : '') + n; }
+// => {left5, reset5, leftw, resetw, at, hit} (phan tram CON LAI, thoi gian = ms) hoac null
+function quota() {
+  var files = [];
+  for (var i = 0; i < 4 && files.length < 12; i++) {
+    var d = new Date(Date.now() - i * 86400000), dir = path.join(codexHome(), 'sessions', String(d.getFullYear()), two(d.getMonth() + 1), two(d.getDate())), ls = [];
+    try { ls = fs.readdirSync(dir); } catch (e) { continue; }
+    ls.forEach(function (n) { if (!/^rollout-.*\.jsonl$/.test(n)) return; try { files.push([path.join(dir, n), fs.statSync(path.join(dir, n)).mtimeMs]); } catch (e) { /* bo qua */ } });
+  }
+  files.sort(function (a, b) { return b[1] - a[1]; });
+  var hit = false, now = Date.now();
+  for (var k = 0; k < Math.min(12, files.length); k++) {
+    var lines; try { lines = tailOf(files[k][0], 300000).split('\n').filter(Boolean); } catch (e) { continue; }
+    if (lines.slice(-6).some(function (l) { return l.indexOf('usage_limit_exceeded') >= 0; })) hit = true;
+    for (var j = lines.length - 1; j >= 0; j--) {
+      if (lines[j].indexOf('"token_count"') < 0 || lines[j].indexOf('"rate_limits"') < 0) continue;
+      var h = null; try { h = JSON.parse(lines[j]); } catch (e) { continue; }
+      var rl = h.payload && h.payload.rate_limits, ws = rl ? [rl.primary, rl.secondary].filter(function (w) { return w && w.used_percent !== undefined && w.used_percent !== null; }) : [];
+      if (!ws.length) continue;
+      var r = { at: files[k][1], hit: false };
+      ws.forEach(function (w) {
+        var s = w.window_minutes > 1440 ? 'w' : '5', end = (w.resets_at || 0) * 1000, past = end > 0 && end <= now;
+        r['left' + s] = past ? 100 : Math.max(0, 100 - w.used_percent);
+        r['reset' + s] = past ? null : end;
+      });
+      if (hit) {
+        var key = r.leftw !== undefined && r.leftw <= 3 ? 'leftw' : r.left5 !== undefined ? 'left5' : 'leftw';
+        if (r[key] < 100) { r[key] = 0; r.hit = true; }
+      }
+      return r;
+    }
+  }
+  return null;
+}
+function limitError(lg) {
+  if (!/hit your usage limit|usage_limit_exceeded/i.test(lg.slice(-6000))) return null;
+  var r = null; try { r = quota(); } catch (e) { /* bo qua */ }
+  var t = r && (r.leftw !== undefined && r.leftw <= 3 ? r.resetw : r.reset5), s = '';
+  if (t && t > Date.now()) { var d = new Date(t); s = two(d.getHours()) + ':' + two(d.getMinutes()) + (d.toDateString() === new Date().toDateString() ? '' : ' ' + two(d.getDate()) + '/' + two(d.getMonth() + 1)); }
+  else { var m = lg.match(/try again at ([^.\r\n]+)/i); s = m ? m[1].trim() : ''; }
+  return 'Đã hết hạn mức Codex của gói ChatGPT.' + (s ? ' Dùng lại được lúc ' + s + '.' : '');
+}
 
 // ---- Tao anh: chon bo may
 function genImage(j, onKill) {
@@ -194,15 +245,15 @@ function genImageCodex(j, onKill) {
   var outF = out.replace(/\\/g, '/');
   var text = [
     'You are running inside a design tool. The attached images are, in order, as described in the brief (image 1 = base image).',
-    'Use ONLY the imagegen skill / built-in image tool. Ignore every other skill and plugin: do not brainstorm, plan, ask questions or read other files. Generate the image immediately.',
+    'Call the built-in image generation tool directly in your first step; its schema is already available, so do NOT open SKILL.md or any other file. Ignore every other skill and plugin: do not brainstorm, plan, ask questions or read other files. Generate the image immediately.',
     'Use your built-in image generation / image editing tool to create the image described below, using image 1 as the base.',
     j.aspect ? 'Required aspect ratio of the output image: ' + j.aspect + '.' : '',
-    'Save the FINAL image as a PNG at exactly this path: ' + outF + '. If the tool saves it elsewhere, copy that file to that path byte-for-byte: do NOT resize, crop, re-encode or post-process it. Do not modify any other file. When finished reply only with DONE.',
+    'Save the FINAL image as a PNG at exactly this path: ' + outF + '. If the tool saves it elsewhere, copy that file to that path once, byte-for-byte, without verifying hashes: do NOT resize, crop, re-encode or post-process it. Do not modify any other file. When finished reply only with DONE.',
     '', 'BRIEF:', j.prompt].filter(function (x) { return x !== ''; }).join('\n');
   var pf = path.join(dir, 'prompt.txt'), lf = path.join(dir, 'codex.log');
   fs.writeFileSync(pf, text, 'utf8');
   var effort = ['low', 'medium', 'high'].indexOf(j.effort) >= 0 ? j.effort : 'medium';
-  var args = ['exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', q(dir), '-c', 'model_reasoning_effort=' + effort];
+  var args = ['exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', q(dir), '-c', 'model_reasoning_effort=' + effort].concat(modelArgs(j.model));
   imgs.forEach(function (f) { args.push('-i', q(f)); });
   var last = 0, stable = 0, fin = 0;
   var p = runProc(q(found.codex) + ' ' + args.join(' '), dir, pf, lf, IMG_TIMEOUT, function () {
@@ -220,7 +271,7 @@ function genImageCodex(j, onKill) {
     var file = null;
     try { if (fs.statSync(out).size > 0) file = out; } catch (e) { /* khong co */ }
     if (!file) {
-      var gd = path.join(os.homedir(), '.codex', 'generated_images'), best = null, bt = 0;
+      var gd = path.join(codexHome(), 'generated_images'), best = null, bt = 0;
       (function walk(d) {
         var ls = []; try { ls = fs.readdirSync(d); } catch (e) { return; }
         ls.forEach(function (n) {
@@ -232,6 +283,8 @@ function genImageCodex(j, onKill) {
       file = best;
     }
     if (!file) {
+      var lim = limitError(readLog(lf));
+      if (lim) throw new Error(lim);
       var lg = readLog(lf).replace(/\s+/g, ' ').slice(-300);
       throw new Error('Codex chạy xong nhưng không tạo ra ảnh. Kiểm tra đã codex login và còn hạn mức tạo ảnh. Log: ' + lg);
     }
@@ -256,7 +309,7 @@ function genText(j, onKill) {
   var text = j.prompt + (j.json ? '\nQUAN TRỌNG: không dùng skill nào, không chạy lệnh, không ghi file. Trả lời NGAY bằng đúng một đối tượng JSON, không thêm chữ nào khác.' : '');
   var cmd;
   if (useCodex) {
-    var args = ['exec', '--skip-git-repo-check', '-s', 'read-only', '-C', q(dir), '-c', 'model_reasoning_effort=low'];
+    var args = ['exec', '--skip-git-repo-check', '-s', 'read-only', '-C', q(dir), '-c', 'model_reasoning_effort=low'].concat(modelArgs(j.model));
     imgs.forEach(function (f) { args.push('-i', q(f)); });
     cmd = q(found.codex) + ' ' + args.join(' ');
   } else if (useAgy) {
@@ -275,7 +328,8 @@ function genText(j, onKill) {
   onKill(p.kill);
   return p.done.then(function (r) {
     if (r.timeout) throw new Error('Quá 3 phút, đã dừng.');
-    var raw = readLog(lf);
+    var raw = readLog(lf).replace(/\r\n/g, '\n');
+    if (useCodex) { var lim = limitError(raw); if (lim) throw new Error(lim); }
     var out = useCodex ? extractTail(raw) : raw;
     cleanup(dir);
     if (!out.trim()) throw new Error('AI không trả kết quả.');
@@ -289,7 +343,11 @@ var server = http.createServer(function (req, res) {
   if (!okOrigin) { send(res, 403, { error: 'Nguồn không được phép.' }); return; }
   if (req.url === '/ping') {
     detect();
-    return send(res, 200, { ok: true, name: 'ecohome-bridge', version: '1.1.0', codex: !!found.codex, claude: !!found.claude, agy: !!found.agy });
+    return send(res, 200, { ok: true, name: 'ecohome-bridge', version: VERSION, codex: !!found.codex, claude: !!found.claude, agy: !!found.agy });
+  }
+  if (req.url === '/quota') {
+    var qt = null; try { qt = quota(); } catch (e) { log('quota loi', e.message); }
+    return send(res, 200, qt || { none: true });
   }
   if (req.method === 'POST' && (req.url === '/image' || req.url === '/text')) {
     var killer = null, gone = false;
@@ -306,7 +364,7 @@ var server = http.createServer(function (req, res) {
 });
 server.on('error', function (e) { console.error(e.code === 'EADDRINUSE' ? 'Cổng ' + PORT + ' đang được dùng, có thể cầu nối đã chạy sẵn.' : e.message); process.exit(1); });
 server.listen(PORT, '127.0.0.1', function () {
-  console.log('Ecohome AI Render - cầu nối đang chạy tại http://127.0.0.1:' + PORT);
+  console.log('Ecohome AI Render - cầu nối ' + VERSION + ' đang chạy tại http://127.0.0.1:' + PORT);
   console.log('Codex CLI : ' + (found.codex || 'CHƯA CÓ (npm install -g @openai/codex ; codex login)'));
   console.log('Claude CLI: ' + (found.claude || 'chưa có (không bắt buộc)'));
   console.log('Antigravity CLI (agy): ' + (found.agy || 'chưa có (không bắt buộc)'));

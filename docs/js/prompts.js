@@ -86,33 +86,6 @@
   };
 
   // ---------------------------------------------------------------- Goc phat trien
-  Q.angle = function (desc, nExtra, focus, note, quality) {
-    var L = [];
-    L.push('TASK: create a NEW photograph of the same space/product from a different camera position, based on an approved render.');
-    L.push('Image 1 is the approved render.' + (nExtra > 0 ? ' The other ' + nExtra + ' image' + (nExtra > 1 ? 's are' : ' is an') + ' additional approved render' + (nExtra > 1 ? 's' : '') + ' of the same project, to keep materials and style consistent.' : ''));
-    L.push('Camera change: ' + desc);
-    if (t(focus)) L.push('Focus on: ' + t(focus) + '.');
-    L.push('Keep the design identical to the approved render(s): same furniture and built-ins, materials, colours, finishes, decor, lighting mood and time of day, and the same photographic style. Do not redesign anything. Where new areas become visible, extend them plausibly in the same style and do not add major new furniture that is not implied.');
-    L.push('Result must look like a real photograph: no outlines, no CGI look, full-frame camera look.');
-    if (t(note)) L.push('Extra notes from the designer: ' + t(note));
-    if (quality) L.push(QH);
-    return L.join('\n');
-  };
-  Q.magic = function (note, n) {
-    var L = [];
-    L.push('Bạn là đạo diễn hình ảnh kiến trúc và nhiếp ảnh gia công trình chuyên nghiệp, hỗ trợ một nhà thiết kế người Việt.');
-    L.push('Đính kèm 1 ảnh render của một công trình (ngoại thất, nội thất hoặc sản phẩm). Hãy NHÌN KỸ ảnh để biết đó là loại công trình gì, vật liệu nào, chi tiết đặc trưng nào, bối cảnh và ánh sáng ra sao.');
-    L.push('Nhiệm vụ: đề xuất đúng ' + n + ' góc camera nghệ thuật KHÁC NHAU để chụp lại chính công trình này, giữ nguyên thiết kế và vật liệu. Phải đa dạng:');
-    L.push('- toàn cảnh (hero, chính diện đối xứng, chéo 3/4, tầm mắt người đi bộ, flycam, góc thấp dựng, góc cao);');
-    L.push('- cận cảnh các chi tiết CÓ THẬT trong ảnh (nêu đúng tên vật liệu/chi tiết bạn thấy: lam gỗ, mặt đá, tay nắm, khung kính, cây xanh, bậc thềm, đèn…);');
-    L.push('- nghệ thuật: qua tiền cảnh (cành cây, lan can, khung cửa), phản chiếu mặt kính hoặc mặt nước, ngược sáng, bóng đổ nổi bật, chạng vạng đèn bật, nét chụp tele nén phối cảnh, góc nhìn từ bên trong ra ngoài hoặc ngược lại;');
-    L.push('- chi tiết tạo cảm xúc: cảnh sinh hoạt, ánh sáng len qua khe, texture macro.');
-    L.push('Mỗi góc phải khả thi về hình học với công trình trong ảnh, không đòi hỏi thấy phần quá xa phần đã có trong ảnh.');
-    if (t(note)) L.push('Ghi chú của nhà thiết kế: ' + t(note));
-    L.push('Trả lời CHỈ bằng một đối tượng JSON, không thêm chữ nào khác, đúng dạng:');
-    L.push('{"goc":[{"ten":"tên ngắn tiếng Việt, tối đa 6 từ","nhom":"toàn cảnh|cận cảnh|nghệ thuật","prompt":"mô tả bằng TIẾNG ANH, 1-2 câu, nói rõ vị trí máy, độ cao, hướng nhìn, tiêu cự (mm), khẩu độ/độ sâu trường ảnh, bố cục và đối tượng trong khung"}]}');
-    return L.join('\n');
-  };
 
   // ---------------------------------------------------------------- Nhieu goc
   // o: {nViews, names[], nRef, materials, brief, real}
@@ -290,7 +263,7 @@
     }
     L.push(fid.text);
     L.push('Interior style: ' + style.text);
-    var hasMood = false;
+    var hasMood = !!o.mbMat;
     if (o.moodGen) { L.push('Image ' + idx + ' is a generated material moodboard for this style: apply its materials, colours and finishes to the matching surfaces and furniture. Never copy its layout.'); idx++; hasMood = true; }
     if (o.moods > 0) {
       var e = idx + o.moods - 1;
