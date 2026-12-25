@@ -1,13 +1,13 @@
 {
-  "version": "2.27.0",
-  "notes": "Hậu kỳ: khoanh vùng bằng cách bấm từng điểm nối thẳng như Polygonal Lasso của Photoshop; kéo chuột vẫn ra vùng chữ nhật. Chỉnh, thêm, bỏ từng điểm; một vùng gồm được nhiều mảng rời (ví dụ nhiều cánh tủ). | Hậu kỳ: chỉ phần khoanh được ghép lại vào ảnh gốc, bên ngoài giữ nguyên từng pixel; tự căn vị trí và cân màu cho khớp. | Hậu kỳ: vùng nhỏ được cắt và phóng to rồi mới gửi AI, sau đó ghép về đúng chỗ, nên chi tiết nhỏ sửa chính xác hơn. | Hậu kỳ: gộp còn 3 kiểu sửa; mặc định là Sửa / thay thứ đang có trong vùng, chỉ thêm vật khi chọn Thêm vật mới. | Sửa lỗi Hậu kỳ: vùng khoanh bị lệch so với ảnh, làm AI sửa nhầm chỗ.",
+  "version": "2.28.0",
+  "notes": "Sắp xếp lại: ba tab Render, Ý tưởng ngoại thất, Ý tưởng nội thất gộp thành hai tab Nội thất và Ngoại thất. Mỗi tab có nút chuyển \"Dựng đúng model\" / \"AI lên phương án\". | Ngoại thất có bộ thông số riêng: loại công trình, bối cảnh xung quanh, bầu trời, vật liệu mặt đứng, cây xanh, người và xe. Câu lệnh gửi AI không còn lẫn nội dung nội thất. | Ảnh nguồn, moodboard, bố cục, mô tả, loại phòng / công trình, ánh sáng, ghi chú, ảnh chuẩn và bảng chốt dùng chung cho cả hai chế độ, đổi chế độ không phải nhập lại. | Ánh sáng, thời gian, thời tiết gộp thành một ô để không chọn mâu thuẫn. Lựa chọn đã lưu ở bản cũ được tự chuyển sang. | Ảnh nguồn lấy được từ viewport, lịch sử hoặc máy tính. Tab Nhiều góc và Ảnh thật có thêm ô chọn Nội thất / Ngoại thất để AI phân tích đúng loại.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "2abb0fdf079d2e432245907401b6fad94d4d971cbbffcce589ac818d943f2383",
+  "sha256": "1560a81e8d3d491ee61518dfbdad5fbf30bf9a423d1cf84d840608f38de92f16",
   "changes": [
-    "Hậu kỳ: khoanh vùng bằng cách bấm từng điểm nối thẳng như Polygonal Lasso của Photoshop; kéo chuột vẫn ra vùng chữ nhật. Chỉnh, thêm, bỏ từng điểm; một vùng gồm được nhiều mảng rời (ví dụ nhiều cánh tủ).",
-    "Hậu kỳ: chỉ phần khoanh được ghép lại vào ảnh gốc, bên ngoài giữ nguyên từng pixel; tự căn vị trí và cân màu cho khớp.",
-    "Hậu kỳ: vùng nhỏ được cắt và phóng to rồi mới gửi AI, sau đó ghép về đúng chỗ, nên chi tiết nhỏ sửa chính xác hơn.",
-    "Hậu kỳ: gộp còn 3 kiểu sửa; mặc định là Sửa / thay thứ đang có trong vùng, chỉ thêm vật khi chọn Thêm vật mới.",
-    "Sửa lỗi Hậu kỳ: vùng khoanh bị lệch so với ảnh, làm AI sửa nhầm chỗ."
+    "Sắp xếp lại: ba tab Render, Ý tưởng ngoại thất, Ý tưởng nội thất gộp thành hai tab Nội thất và Ngoại thất. Mỗi tab có nút chuyển \"Dựng đúng model\" / \"AI lên phương án\".",
+    "Ngoại thất có bộ thông số riêng: loại công trình, bối cảnh xung quanh, bầu trời, vật liệu mặt đứng, cây xanh, người và xe. Câu lệnh gửi AI không còn lẫn nội dung nội thất.",
+    "Ảnh nguồn, moodboard, bố cục, mô tả, loại phòng / công trình, ánh sáng, ghi chú, ảnh chuẩn và bảng chốt dùng chung cho cả hai chế độ, đổi chế độ không phải nhập lại.",
+    "Ánh sáng, thời gian, thời tiết gộp thành một ô để không chọn mâu thuẫn. Lựa chọn đã lưu ở bản cũ được tự chuyển sang.",
+    "Ảnh nguồn lấy được từ viewport, lịch sử hoặc máy tính. Tab Nhiều góc và Ảnh thật có thêm ô chọn Nội thất / Ngoại thất để AI phân tích đúng loại."
   ]
 }
