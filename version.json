@@ -1,12 +1,13 @@
 {
-  "version": "2.26.1",
-  "notes": "Chọn model Codex trong Cài đặt AI (mặc định GPT-6.2 Sol, ít tốn hạn mức hơn Astra) và theo dõi hạn mức Codex còn lại ngay trên nút Render. | Gửi hơn 5 ảnh cho Codex: ảnh từ thứ 5 được gộp thành một bảng đánh số, không còn bị bỏ bớt ảnh tham chiếu. | Hết hạn mức thì báo rõ mấy giờ dùng lại được. | Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng.",
+  "version": "2.27.0",
+  "notes": "Hậu kỳ: khoanh vùng bằng cách bấm từng điểm nối thẳng như Polygonal Lasso của Photoshop; kéo chuột vẫn ra vùng chữ nhật. Chỉnh, thêm, bỏ từng điểm; một vùng gồm được nhiều mảng rời (ví dụ nhiều cánh tủ). | Hậu kỳ: chỉ phần khoanh được ghép lại vào ảnh gốc, bên ngoài giữ nguyên từng pixel; tự căn vị trí và cân màu cho khớp. | Hậu kỳ: vùng nhỏ được cắt và phóng to rồi mới gửi AI, sau đó ghép về đúng chỗ, nên chi tiết nhỏ sửa chính xác hơn. | Hậu kỳ: gộp còn 3 kiểu sửa; mặc định là Sửa / thay thứ đang có trong vùng, chỉ thêm vật khi chọn Thêm vật mới. | Sửa lỗi Hậu kỳ: vùng khoanh bị lệch so với ảnh, làm AI sửa nhầm chỗ.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "249643d77880a6b6f81662811fe918589cc1e8797e311be2e3b78039c9d75c2b",
+  "sha256": "2abb0fdf079d2e432245907401b6fad94d4d971cbbffcce589ac818d943f2383",
   "changes": [
-    "Chọn model Codex trong Cài đặt AI (mặc định GPT-6.2 Sol, ít tốn hạn mức hơn Astra) và theo dõi hạn mức Codex còn lại ngay trên nút Render.",
-    "Gửi hơn 5 ảnh cho Codex: ảnh từ thứ 5 được gộp thành một bảng đánh số, không còn bị bỏ bớt ảnh tham chiếu.",
-    "Hết hạn mức thì báo rõ mấy giờ dùng lại được.",
-    "Mới: Bối cảnh và bố cục công trình (dưới Moodboard). AI đọc nhiều góc nhìn, hoặc các góc đã render, để hiểu mặt bằng và cách sắp xếp; không đụng tới vật liệu, ánh sáng."
+    "Hậu kỳ: khoanh vùng bằng cách bấm từng điểm nối thẳng như Polygonal Lasso của Photoshop; kéo chuột vẫn ra vùng chữ nhật. Chỉnh, thêm, bỏ từng điểm; một vùng gồm được nhiều mảng rời (ví dụ nhiều cánh tủ).",
+    "Hậu kỳ: chỉ phần khoanh được ghép lại vào ảnh gốc, bên ngoài giữ nguyên từng pixel; tự căn vị trí và cân màu cho khớp.",
+    "Hậu kỳ: vùng nhỏ được cắt và phóng to rồi mới gửi AI, sau đó ghép về đúng chỗ, nên chi tiết nhỏ sửa chính xác hơn.",
+    "Hậu kỳ: gộp còn 3 kiểu sửa; mặc định là Sửa / thay thứ đang có trong vùng, chỉ thêm vật khi chọn Thêm vật mới.",
+    "Sửa lỗi Hậu kỳ: vùng khoanh bị lệch so với ảnh, làm AI sửa nhầm chỗ."
   ]
 }
