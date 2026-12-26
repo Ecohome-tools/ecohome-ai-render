@@ -1,13 +1,11 @@
 {
-  "version": "2.28.0",
-  "notes": "Sắp xếp lại: ba tab Render, Ý tưởng ngoại thất, Ý tưởng nội thất gộp thành hai tab Nội thất và Ngoại thất. Mỗi tab có nút chuyển \"Dựng đúng model\" / \"AI lên phương án\". | Ngoại thất có bộ thông số riêng: loại công trình, bối cảnh xung quanh, bầu trời, vật liệu mặt đứng, cây xanh, người và xe. Câu lệnh gửi AI không còn lẫn nội dung nội thất. | Ảnh nguồn, moodboard, bố cục, mô tả, loại phòng / công trình, ánh sáng, ghi chú, ảnh chuẩn và bảng chốt dùng chung cho cả hai chế độ, đổi chế độ không phải nhập lại. | Ánh sáng, thời gian, thời tiết gộp thành một ô để không chọn mâu thuẫn. Lựa chọn đã lưu ở bản cũ được tự chuyển sang. | Ảnh nguồn lấy được từ viewport, lịch sử hoặc máy tính. Tab Nhiều góc và Ảnh thật có thêm ô chọn Nội thất / Ngoại thất để AI phân tích đúng loại.",
+  "version": "2.29.0",
+  "notes": "Upscale: prompt AI mới, tái tạo chi tiết theo từng loại vật liệu, chống bết và vân méo, giữ nguyên màu, ánh sáng và thiết kế. Áp dụng cho cả AI nâng chi tiết và AI tách ô. | Upscale: thêm ô Loại ảnh (Nội thất, đồ rời / Ngoại thất / Cận cảnh vật liệu), tự chọn theo tab đang dùng. | Upscale: thêm ô tick Vật liệu có dấu vết thời gian, mặc định tắt để đồ mới không bị làm cũ.",
   "url": "https://raw.githubusercontent.com/ecohome-tools/ecohome-ai-render/main/dist/ecohome_ai_render_v2.rbz",
-  "sha256": "1560a81e8d3d491ee61518dfbdad5fbf30bf9a423d1cf84d840608f38de92f16",
+  "sha256": "38b79874236777d8ccc1faf5240a1838622952d7556a7d7c125b740c07fbe83c",
   "changes": [
-    "Sắp xếp lại: ba tab Render, Ý tưởng ngoại thất, Ý tưởng nội thất gộp thành hai tab Nội thất và Ngoại thất. Mỗi tab có nút chuyển \"Dựng đúng model\" / \"AI lên phương án\".",
-    "Ngoại thất có bộ thông số riêng: loại công trình, bối cảnh xung quanh, bầu trời, vật liệu mặt đứng, cây xanh, người và xe. Câu lệnh gửi AI không còn lẫn nội dung nội thất.",
-    "Ảnh nguồn, moodboard, bố cục, mô tả, loại phòng / công trình, ánh sáng, ghi chú, ảnh chuẩn và bảng chốt dùng chung cho cả hai chế độ, đổi chế độ không phải nhập lại.",
-    "Ánh sáng, thời gian, thời tiết gộp thành một ô để không chọn mâu thuẫn. Lựa chọn đã lưu ở bản cũ được tự chuyển sang.",
-    "Ảnh nguồn lấy được từ viewport, lịch sử hoặc máy tính. Tab Nhiều góc và Ảnh thật có thêm ô chọn Nội thất / Ngoại thất để AI phân tích đúng loại."
+    "Upscale: prompt AI mới, tái tạo chi tiết theo từng loại vật liệu, chống bết và vân méo, giữ nguyên màu, ánh sáng và thiết kế. Áp dụng cho cả AI nâng chi tiết và AI tách ô.",
+    "Upscale: thêm ô Loại ảnh (Nội thất, đồ rời / Ngoại thất / Cận cảnh vật liệu), tự chọn theo tab đang dùng.",
+    "Upscale: thêm ô tick Vật liệu có dấu vết thời gian, mặc định tắt để đồ mới không bị làm cũ."
   ]
 }
